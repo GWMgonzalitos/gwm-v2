@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GWM Gonzalitos</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#111111">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+  :root { --bg:#111111; --card:#1b1c20; --line:#2c2e34; --txt:#f2f3f5; --mut:#8b8f98; --rojo:#c8102e; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; background:var(--bg); color:var(--txt);
+    font:15px/1.4 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+  .centro { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+  .caja { width:100%; max-width:340px; display:flex; flex-direction:column; align-items:center; gap:18px; }
+  .logo { width:110px; height:110px; border-radius:26px; }
+  .campo { width:100%; display:flex; align-items:center; gap:10px; background:var(--card);
+    border:1px solid var(--line); border-radius:14px; padding:0 14px; }
+  .campo:focus-within { border-color:#555a64; }
+  .campo svg { flex:none; color:var(--mut); }
+  .campo input { flex:1; background:none; border:0; outline:0; color:var(--txt); font:inherit; padding:15px 0; }
+  .ver { background:none; border:0; color:var(--mut); cursor:pointer; padding:6px; display:flex; }
+  .entrar { width:56px; height:56px; border-radius:50%; border:0; background:var(--rojo); color:#fff;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; transition:transform .15s, opacity .2s; }
+  .entrar:active { transform:scale(.94); }
+  .entrar:disabled { opacity:.5; }
+  .msg { min-height:20px; color:#ff6b7f; font-size:14px; text-align:center; }
+  .gira { animation:gira 1s linear infinite; }
+  @keyframes gira { to { transform:rotate(360deg); } }
+
+  /* Pantalla después de entrar (temporal, para comprobar la conexión) */
+  .panel { display:none; width:100%; max-width:380px; text-align:center; }
+  .panel h2 { margin:6px 0 2px; font-size:22px; }
+  .chip { display:inline-block; margin-top:6px; padding:4px 12px; border-radius:20px; background:var(--card);
+    border:1px solid var(--line); color:var(--mut); font-size:13px; }
+  .datos { margin:22px 0; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .dato { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 8px; }
+  .dato b { display:block; font-size:24px; }
+  .dato span { color:var(--mut); font-size:12px; }
+  .salir { background:none; border:1px solid var(--line); color:var(--mut); border-radius:50%;
+    width:46px; height:46px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+</style>
+</head>
+<body>
+<div class="centro">
+
+  <!-- INICIO DE SESIÓN -->
+  <form class="caja" id="login" autocomplete="on">
+    <img class="logo" src="icon-512.png" alt="GWM Gonzalitos">
+    <label class="campo" title="Usuario">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+      <input id="u" name="username" placeholder="Usuario" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+    </label>
+    <label class="campo" title="Contraseña">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <input id="p" name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+      <button type="button" class="ver" id="ver" title="Mostrar contraseña">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </label>
+    <button class="entrar" id="entrar" type="submit" title="Entrar">
+      <svg id="flecha" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+    <div class="msg" id="msg"></div>
+  </form>
+
+  <!-- PANEL (prueba de conexión) -->
+  <div class="panel" id="panel">
+    <img class="logo" src="icon-512.png" alt="">
+    <h2 id="hola"></h2>
+    <span class="chip" id="rol"></span>
+    <div class="datos">
+      <div class="dato"><b id="nReg">–</b><span>Clientes de piso</span></div>
+      <div class="dato"><b id="nAse">–</b><span>Asesores</span></div>
+    </div>
+    <button class="salir" id="salir" title="Salir">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+    </button>
+  </div>
+
+</div>
+
+<script>
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const DOMINIO = "@gwm-gonzalitos.app";     // el usuario "gerente" entra como gerente@gwm-gonzalitos.app
+const ROLES = { G:"Gerente", R:"Recepción", V:"Asesor", F:"F&I", A:"Administración", P:"Previas", L:"Redes", N:"Liner" };
+const $ = id => document.getElementById(id);
+
+$("ver").onclick = () => { $("p").type = $("p").type === "password" ? "text" : "password"; };
+
+function cargando(si) {
+  $("entrar").disabled = si;
+  $("flecha").classList.toggle("gira", si);
+}
+
+$("login").onsubmit = async (e) => {
+  e.preventDefault();
+  $("msg").textContent = "";
+  cargando(true);
+  const usuario = $("u").value.trim().toLowerCase().replace(/\s+/g, "");
+  const { error } = await db.auth.signInWithPassword({ email: usuario + DOMINIO, password: $("p").value });
+  cargando(false);
+  if (error) { $("msg").textContent = "Usuario o contraseña incorrectos."; return; }
+  mostrarPanel();
+};
+
+async function mostrarPanel() {
+  const { data: { user } } = await db.auth.getUser();
+  if (!user) return;
+  const { data: perfil, error } = await db.from("perfiles").select("usuario, rol, asesor").eq("id", user.id).single();
+  if (error || !perfil) { $("msg").textContent = "Tu usuario no tiene rol asignado."; await db.auth.signOut(); return; }
+
+  $("login").style.display = "none";
+  $("panel").style.display = "block";
+  $("hola").textContent = "Hola, " + (perfil.asesor || perfil.usuario);
+  $("rol").textContent = ROLES[perfil.rol] || perfil.rol;
+
+  const reg = await db.from("registros").select("id", { count: "exact", head: true });
+  $("nReg").textContent = reg.count ?? 0;
+  const cfg = await db.from("config").select("valor").eq("clave", "listas").single();
+  $("nAse").textContent = cfg.data ? cfg.data.valor.asesores.length : 0;
+}
+
+$("salir").onclick = async () => {
+  await db.auth.signOut();
+  $("panel").style.display = "none";
+  $("login").style.display = "flex";
+  $("p").value = "";
+};
+
+// Si ya había iniciado sesión antes, entra directo.
+db.auth.getSession().then(({ data }) => { if (data.session) mostrarPanel(); });
+</script>
+</body>
+</html>
