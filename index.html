@@ -1348,8 +1348,27 @@ async function bkSave(l){const was=SO.bancos;SO.bancos=l;renderSec();try{SO.banc
 function bkAddNow(){const e=$('#bknew');if(!e)return;const v=e.value.trim().replace(/\s+/g,' ');if(!v)return;if(SO.bancos.some(b=>b.toLowerCase()===v.toLowerCase())){e.value='';return toast('Ese banco ya está en la lista.')}bkSave(SO.bancos.concat(v)).then(()=>{const n=$('#bknew');if(n)n.focus()})}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='bknew'){e.preventDefault();bkAddNow()}});
 function solSec(){if(!solMi){solMi=true;solM=mkey(new Date().toISOString())}if(!sols||Date.now()-solT>45000)needSol();
- return `<div style="margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn sm" data-ea="open">${IC.file}<span>Emitir solicitud BBVA</span></button>${sess.r==='G'||sess.r==='F'?`<button type="button" class="gearb${bkEd?' on':''}" data-sa="bked" title="Ajustes: bancos y financieras" aria-label="Ajustes: bancos y financieras">${IC.gear}</button>`:''}</div>${bkEd&&(sess.r==='G'||sess.r==='F')?bkPanel():''}
+ return `<div style="margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn sm" data-ea="open">${IC.file}<span>Emitir solicitud BBVA</span></button><button type="button" class="gearb" data-flink title="Enviar formulario de solicitud al cliente" aria-label="Enviar formulario de solicitud"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button>${sess.r==='G'||sess.r==='F'?`<button type="button" class="gearb${bkEd?' on':''}" data-sa="bked" title="Ajustes: bancos y financieras" aria-label="Ajustes: bancos y financieras">${IC.gear}</button>`:''}</div>${bkEd&&(sess.r==='G'||sess.r==='F')?bkPanel():''}
  <div class="flt"><select data-sa="m" id="solm"><option value="">Todos los meses</option>${[...new Set((sols||[]).map(s=>mkey(s.ts)).concat(mkey(new Date().toISOString())))].sort().reverse().map(k=>`<option value="${k}"${k===solM?' selected':''}>${mlab(k)}</option>`).join('')}</select><div class="dw"><input type="date" data-sa="d" id="sold" value="${esc(solD)}" title="Ver solo un día"><button type="button" class="ibx" id="sqdia" data-sa="qdia" title="Quitar el día" style="display:${solD?'':'none'}">${IC.x}</button></div><div class="sw">${IC.search}<input data-sa="q" placeholder="Buscar nombre, RFC, asesor…" value="${esc(solQ)}"></div></div><div id="cnt">${solCnt()}</div><div class="tw" id="soltbl">${solTbl()}</div>`}
+
+/* ---- Enlace del formulario de solicitud para el cliente (cada asesor manda el suyo) ---- */
+function flUrl(a){return location.origin+location.pathname.replace(/[^/]*$/,'')+'solicitud.html'+(a?'?asesor='+encodeURIComponent(a):'')}
+async function flMandar(a){
+ const url=flUrl(a),txt='¡Hola! Para iniciar tu solicitud de crédito en GWM Gonzalitos llena este formulario (toma unos 5 minutos):\n'+url;
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'Solicitud de crédito · GWM Gonzalitos',text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(txt)}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}
+ toast('Enlace copiado. Pégalo en WhatsApp para el cliente.')}
+function flCerrar(){const p=$('#flpop');if(p)p.remove()}
+document.addEventListener('click',e=>{
+ const it=e.target.closest('[data-flas]');if(it){flCerrar();flMandar(it.dataset.flas);return}
+ const b=e.target.closest('[data-flink]');
+ if(!b){if(!e.target.closest('#flpop'))flCerrar();return}
+ if(sess&&sess.r==='V'){flMandar(sess.a);return}
+ if($('#flpop')){flCerrar();return}
+ const r=b.getBoundingClientRect(),L=(cfg.asesores||[]),pop=document.createElement('div');pop.id='flpop';
+ pop.style.cssText='position:fixed;z-index:9999;top:'+(r.bottom+6)+'px;left:'+Math.min(r.left,innerWidth-250)+'px;width:240px;max-height:min(60vh,420px);overflow:auto;background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 14px 40px rgba(2,6,23,.28);padding:6px';
+ pop.innerHTML='<div style="font-size:11px;font-weight:600;line-height:1.2;letter-spacing:.6px;text-transform:uppercase;color:#64748b;padding:8px 10px 6px">Enlace para el asesor</div>'+L.map(a=>'<button type="button" data-flas="'+esc(a)+'" style="display:block;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:9px;font:inherit;color:inherit;cursor:pointer" onmouseover="this.style.background=\'#f1f5f9\'" onmouseout="this.style.background=\'none\'">'+esc(a)+'</button>').join('')+'<button type="button" data-flas="" style="display:block;width:100%;text-align:left;border:0;border-top:1px solid #e2e8f0;background:none;padding:9px 10px;margin-top:4px;font:inherit;color:#64748b;cursor:pointer">Sin asesor</button>';
+ document.body.appendChild(pop)});
 function solModal(){const m=$('#modal2'),sc=m.firstChild?m.firstChild.scrollTop:0,dr=m.querySelector('#sct')?m.querySelector('#sct').value:'';
  const s=(sols||[]).find(x=>x.id===so);if(!s){m.innerHTML='';return}
  const G=sess.r==='G',E=G||sess.r==='F',up=sess.r!=='F',ch=(ic,t)=>t?`<span class="sch">${ic}${esc(t)}</span>`:'';
