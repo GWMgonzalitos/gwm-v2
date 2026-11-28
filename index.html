@@ -4225,7 +4225,7 @@ const BIT = (() => {
   const firma = () => JSON.stringify([S.fecha, S.ent, S.sol]);
   async function cargar(first) {
     if (drag) return;
-    try { const r = await api('apiBitEstado', sess ? sess.token : '', fecha); S = r; fecha = r.fecha; const f = el && el.querySelector('#bit-f'); if (f && f.value !== fecha) f.value = fecha; const av = el && el.querySelector('#bit-aviso'); if (av) av.innerHTML = (sess && sess.r === 'V') ? '<div class="baviso">' + IC.clock + '<span>Las solicitudes de entrega se hacen con <b>3 días hábiles</b> de anticipación (lunes a sábado, sin domingos) y se permiten máximo <b>' + (r.max || 6) + ' entregas por día</b>. Primera fecha disponible: <b>' + esc(fIso(r.minFecha)) + '</b>.' + (r.cerrado ? ' Pasaron las 5:00 PM, por eso cuenta desde mañana.' : '') + '</span></div>' : ''; const s = firma(); espera = (first || s !== sig) ? 6000 : Math.min(30000, Math.round(espera * 1.4)); if (first || s !== sig) { sig = s; pintaTablero(); } }
+    try { const r = await api('apiBitEstado', sess ? sess.token : '', fecha); S = r; fecha = r.fecha; const f = el && el.querySelector('#bit-f'); if (f && f.value !== fecha) f.value = fecha; const av = el && el.querySelector('#bit-aviso'); if (av) av.innerHTML = (sess && sess.r === 'V') ? '<div class="baviso">' + IC.clock + '<span>Las solicitudes de entrega se hacen con <b>3 días hábiles</b> de anticipación (lunes a sábado, sin domingos) y se permiten máximo <b>' + (r.max || 6) + ' entregas por día</b> (si el día está lleno, tu solicitud pasa sola al siguiente día hábil con lugar). Primera fecha disponible: <b>' + esc(fIso(r.minFecha)) + '</b>.' + (r.cerrado ? ' Pasaron las 5:00 PM, por eso cuenta desde mañana.' : '') + '</span></div>' : ''; const s = firma(); espera = (first || s !== sig) ? 6000 : Math.min(30000, Math.round(espera * 1.4)); if (first || s !== sig) { sig = s; pintaTablero(); } }
     catch (e) { if (first && el) el.querySelector('#bit-body').innerHTML = '<div class="rb-msg er">' + esc(e.message) + '</div>'; }
   }
   function formHTML(x) {
@@ -4255,10 +4255,13 @@ const BIT = (() => {
     if (!gest() && new Date(v.ent + 'T12:00:00').getDay() === 0) { er.textContent = 'No hay entregas en domingo. Elige de lunes a sábado.'; return; } if (!gest() && v.ent !== (edit && edit.ent) && S && ((S.llenos || []).indexOf(v.ent) >= 0 || lleno(v.ent, edit && edit.id))) { er.textContent = 'Ese día ya tiene ' + (S.max || 6) + ' entregas. Elige el siguiente día hábil.'; return; } er.textContent = ''; t.disabled = true;
     if (!gest() && !edit && S) { const rp = (S.ent || []).concat(S.sol || []).find(z => z.serie && z.serie === v.serie); if (rp) { er.textContent = 'Esa unidad ya está en la bitácora (' + dm(rp.ent) + '). No se puede volver a solicitar: si no se va a entregar ese día, mándale mensaje a Sergio.'; return; } }
     try {
-      if (edit) await api('apiBitGuardar', sess.token, edit.id, v);
-      else if (gest()) await api('apiBitAgregar', sess.token, v);
-      else await api('apiBitSolicitar', sess.token, v);
-      toast(edit ? 'Cambios guardados.' : gest() ? 'Agregada a la bitácora.' : 'Solicitud enviada.');
+      let rb = null;
+      if (edit) rb = await api('apiBitGuardar', sess.token, edit.id, v);
+      else if (gest()) rb = await api('apiBitAgregar', sess.token, v);
+      else rb = await api('apiBitSolicitar', sess.token, v);
+      const fdm = k => String(k || '').slice(8, 10) + '/' + String(k || '').slice(5, 7);
+      if (rb && rb.movida) toast('El ' + fdm(rb.pedido) + ' ya tiene 6 entregas: tu solicitud quedó para el ' + fdm(rb.ent) + ', el siguiente día hábil con lugar.');
+      else toast(edit ? 'Cambios guardados.' : gest() ? 'Agregada a la bitácora.' : 'Solicitud enviada.');
       if (!edit && v.ent && gest()) { fecha = v.ent; const d = el.querySelector('#bit-f'); if (d) d.value = fecha; }
       cerrarForm(); await cargar(true);
     } catch (e) { t.disabled = false; er.textContent = e.message; }
