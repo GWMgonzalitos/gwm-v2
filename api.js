@@ -202,6 +202,25 @@
     apiBitBorrar: (t, id) => rpc('api_bit_borrar', { p_id: String(id) }),
     apiBitOrden: (t, fecha, ids) => rpc('api_bit_orden', { p_fecha: String(fecha || ''), ids: ids || [] }),
 
+    /* ---------- placas (prueba de manejo) ---------- */
+    apiPlacasEstado: () => rpc('api_placas_estado'),
+    apiPlacasIniciar: (placa, d) => rpc('api_placas_iniciar', { p_placa: String(placa || ''), d: d || {} }),
+    apiPlacasDetener: placa => rpc('api_placas_detener', { p_placa: String(placa || '') }),
+    apiPlacasCancelar: (t, placa) => rpc('api_placas_cancelar', { p_placa: String(placa || '') }),
+    apiPlacasHistorial: () => rpc('api_placas_historial'),
+    apiPlacasMarcar: (t, id, v) => rpc('api_placas_marcar', { p_id: String(id), valor: !!v }),
+    apiPlacasFolio: (t, id, folio) => rpc('api_placas_folio', { p_id: String(id), folio: String(folio || '') }),
+    apiPlacasBorrar: (t, id) => rpc('api_placas_borrar', { p_id: String(id) }),
+    apiPlacasCfg: (t, c) => rpc('api_placas_cfg', { c: c || {} }),
+
+    /* ---------- KPI's ---------- */
+    apiKpi: (t, mes) => rpc('api_kpi', { p_mes: String(mes || '') }),
+    apiKpiSet: (t, mes, asesor, campo, valor) => rpc('api_kpi_set', { p_mes: String(mes || ''), p_asesor: String(asesor || ''), campo: String(campo || ''), valor: valor == null ? '' : String(valor) }),
+    apiKpiOrden: (t, lista) => rpc('api_kpi_orden', { lista: lista || [] }),
+    apiKpiCopiar: (t, mes) => rpc('api_kpi_copiar', { p_mes: String(mes || '') }),
+    apiKpiDiaGet: (t, fecha) => rpc('api_kpi_dia_get', { p_fecha: String(fecha || '') }),
+    apiKpiDia: (t, fecha, tipo, mapa) => rpc('api_kpi_dia', { p_fecha: String(fecha || ''), tipo: String(tipo || ''), mapa: mapa || {} }),
+
     /* ---------- diagnóstico ---------- */
     apiDiag: async () => ({ total: 0, pasos: [{ n: 'Servidor Supabase', ms: 0, e: '', sz: 0 }] })
   };
