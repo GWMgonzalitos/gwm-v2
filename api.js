@@ -28,6 +28,72 @@
     return c;
   }
 
+  /* ---------- archivos del expediente (Supabase Storage, carpeta = id de la solicitud) ---------- */
+  const EXP = () => db.storage.from('expedientes');
+  const mimeDe = n => /\.pdf$/i.test(n) ? 'application/pdf' : /\.png$/i.test(n) ? 'image/png' : /\.webp$/i.test(n) ? 'image/webp' : 'image/jpeg';
+  const b64De = blob => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = mal; r.readAsDataURL(blob); });
+  const blobDe = (b64, mime) => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Blob([u], { type: mime }); };
+  const limpiaNom = n => String(n || 'archivo').replace(/[\\/:*?"<>|#%{}^~\[\]`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100) || 'archivo';
+  async function listar(id) {
+    const { data, error } = await EXP().list(String(id), { limit: 200, sortBy: { column: 'created_at', order: 'asc' } });
+    if (error) throw new Error('No se pudieron leer los documentos.');
+    return (data || []).filter(x => x.id).map(x => ({ id: id + '/' + x.name, name: x.name, m: (x.metadata && x.metadata.mimetype) || mimeDe(x.name) }));
+  }
+  /* Sube un archivo. Si ya existe uno con ese nombre: reemplaza (PDF de BBVA) o le agrega (2), (3)… */
+  async function subir(id, nombre, mime, b64, reemplazar) {
+    let n = limpiaNom(nombre);
+    if (!/\.[a-z0-9]{2,5}$/i.test(n)) n += mime === 'application/pdf' ? '.pdf' : mime === 'image/png' ? '.png' : '.jpg';
+    const blob = blobDe(b64, mime);
+    for (let k = 1; k < 30; k++) {
+      const nm = k === 1 ? n : n.replace(/(\.[^.]+)$/, ' (' + k + ')$1');
+      const { error } = await EXP().upload(id + '/' + nm, blob, { contentType: mime, upsert: !!reemplazar });
+      if (!error) return id + '/' + nm;
+      if (reemplazar || !/exist|duplicate|409/i.test(error.message + (error.statusCode || ''))) throw new Error('No se pudo guardar el archivo: ' + error.message);
+    }
+    throw new Error('No se pudo guardar el archivo.');
+  }
+
+  /* Etiquetas del formulario de clientes, en el orden en que se muestran en el expediente */
+  const ETIQ = [['nombre', 'NOMBRE COMPLETO'], ['telefono', 'TELEFONO'], ['rfc', 'RFC'], ['correo', 'CORREO ELECTRONICO'], ['estadoCivil', 'ESTADO CIVIL'],
+    ['calle', 'CALLE Y NUMERO'], ['colonia', 'COLONIA'], ['ciudad', 'CIUDAD'], ['estado', 'ESTADO'], ['cp', 'CODIGO POSTAL'], ['antRes', 'ANTIGÜEDAD DE RESIDENCIA (AÑOS)'],
+    ['empresa', 'NOMBRE DE EMPRESA'], ['giro', 'ACTIVIDAD O GIRO DE LA EMPRESA'], ['tipoEmpresa', 'TIPO DE EMPRESA'], ['ingreso', 'INGRESO MENSUAL'], ['origen', 'ORIGEN DE LOS RECURSOS'],
+    ['puesto', 'PROFESIÓN / PUESTO'], ['eCalle', 'CALLE Y NUMERO DE LA EMPRESA'], ['eColonia', 'COLONIA DE LA EMPRESA'], ['eCiudad', 'CIUDAD DE LA EMPRESA'], ['eEstado', 'ESTADO DE LA EMPRESA'],
+    ['eCp', 'CODIGO POSTAL DE LA EMPRESA'], ['antEmp', 'ANTIGÜEDAD EN EL EMPLEO (AÑOS)'], ['eTel', 'TELEFONO DE LA EMPRESA'],
+    ['ref1', 'REFERENCIA 1 FAMILIAR'], ['tel1', 'TELEFONO 1 FAMILIAR'], ['ref2', 'REFERENCIA 2 CONOCIDO'], ['tel2', 'TELEFONO 2 CONOCIDO'], ['buro', 'AUTORIZA BURÓ DE CRÉDITO'], ['__ts', 'FECHA DEL FORMULARIO']];
+
+  /* Igual que Emitir.gs: convierte la respuesta del formulario en los campos de la solicitud BBVA */
+  const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+  function partes(full) {
+    const P = ['DE', 'DEL', 'LA', 'LAS', 'LOS', 'Y'], t = []; let pre = [];
+    String(full).trim().split(/\s+/).filter(Boolean).forEach(w => { if (P.includes(norm(w))) pre.push(w); else { t.push(pre.concat(w).join(' ')); pre = []; } });
+    if (pre.length) t.push(pre.join(' '));
+    const n = t.length;
+    if (n <= 1) return [t[0] || '', '', '', '']; if (n === 2) return [t[0], '', t[1], '']; if (n === 3) return [t[0], '', t[1], t[2]];
+    return [t[0], t.slice(1, n - 2).join(' '), t[n - 2], t[n - 1]];
+  }
+  function nacDe(rfc) {
+    const m = /^[A-ZÑ&]{4}(\d{2})(\d{2})(\d{2})/.exec(rfc); if (!m) return '';
+    const cy = new Date().getFullYear() % 100, y = +m[1];
+    return m[3] + '/' + m[2] + '/' + ((y <= cy - 18 ? 2000 : 1900) + y);
+  }
+  const dinero = s => { const n = parseFloat(String(s).replace(/[^\d.]/g, '')); return isNaN(n) ? String(s) : n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+  const num = s => { const m = String(s).match(/\d+/); return m ? m[0] : String(s || ''); };
+  function emiFields(d) {
+    const rfc = String(d.rfc || '').toUpperCase().replace(/\s/g, ''), nm = partes(d.nombre || ''), ec = norm(d.estadoCivil), tp = norm(d.tipoEmpresa), og = norm(d.origen);
+    return {
+      rfc: rfc, nombre: nm[0], nombre2: nm[1], apellido1: nm[2], apellido2: nm[3], nac: nacDe(rfc),
+      telefono: String(d.telefono || '').replace(/\D/g, ''), correo: d.correo || '', genero: '',
+      estadocivil: /SOLTER/.test(ec) ? 'SOL' : /UNION/.test(ec) ? 'UL' : /SEPARAD/.test(ec) ? 'CASBS' : /MANCOMUN/.test(ec) ? 'CASBM' : '',
+      calle: d.calle || '', colonia: d.colonia || '', cp: d.cp || '', ciudad: d.ciudad || '', estado: d.estado || '', antres: num(d.antRes),
+      empresa: d.empresa || '', giro: d.giro || '', tipo: /PUBLIC/.test(tp) ? 'PUB' : /PRIV/.test(tp) ? 'PRIV' : '',
+      origen: /ASALAR|NOMINA|FIJO/.test(og) ? 'AS' : /INDEP/.test(og) ? 'IND' : /JUBIL|PENSION/.test(og) ? 'JUB' : '',
+      puesto: d.puesto || '', ingreso: dinero(d.ingreso),
+      ecalle: d.eCalle || '', ecolonia: d.eColonia || '', ecp: d.eCp || '', eciudad: d.eCiudad || '', eestado: d.eEstado || '',
+      eant: num(d.antEmp), etel: String(d.eTel || '').replace(/\D/g, ''),
+      ref1: d.ref1 || '', tel1: String(d.tel1 || '').replace(/\D/g, ''), ref2: d.ref2 || '', tel2: String(d.tel2 || '').replace(/\D/g, '')
+    };
+  }
+
   const API = {
     /* ---------- sesión ---------- */
     async apiLogin(usuario, pass) {
@@ -78,6 +144,63 @@
     /* ---------- configuración y rol de piso ---------- */
     apiSaveConfig: (t, conf) => rpc('api_save_config', { conf: conf || {} }),
     apiSaveRol: (t, fecha, items) => rpc('api_save_rol', { p_fecha: String(fecha || ''), items: items || [] }),
+
+    /* ---------- solicitudes ---------- */
+    apiSolList: (t, v) => rpc('api_sol_list', { p_ver: v || '' }),
+    apiSolBanco: (t, id, b, e) => rpc('api_sol_banco', { p_id: id, banco: String(b || ''), estatus: String(e || '') }),
+    apiSolBancoLote: (t, id, c) => rpc('api_sol_banco_lote', { p_id: id, cambios: c || [] }),
+    apiSolBancos: (t, l) => rpc('api_sol_bancos', { lista: l || [] }),
+    apiSolComment: (t, id, x) => rpc('api_sol_comment', { p_id: id, texto: String(x || '') }),
+    apiSolReasignar: (t, id, n) => rpc('api_sol_reasignar', { p_id: id, nuevo: String(n || '') }),
+    async apiSolBorrar(t, id) {
+      const r = await rpc('api_sol_borrar', { p_id: id });
+      try { const l = await listar(id); if (l.length) await EXP().remove(l.map(f => f.id)); } catch (e) {}
+      return r;
+    },
+    async apiSolDetail(t, id) {
+      const [d, files] = await Promise.all([rpc('api_sol_detalle', { p_id: id }), listar(id)]);
+      let datos = [];
+      if (d.resp && d.resp.__ts) d.resp.__ts = new Date(d.resp.__ts).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
+      if (d.resp) datos = ETIQ.map(e => [e[1], String(d.resp[e[0]] || '').trim()]).filter(p => p[1]);
+      if (!datos.length && Array.isArray(d.datos)) datos = d.datos;
+      return { datos: datos, files: files };
+    },
+    async apiSolFile(t, id, fid) {
+      const { data, error } = await EXP().download(fid);
+      if (error) throw new Error('No se pudo abrir el archivo.');
+      return { name: fid.split('/').pop(), mime: data.type || mimeDe(fid), b64: await b64De(data) };
+    },
+    async apiSolUpload(t, id, nombre, mime, b64) {
+      if (!/^(image\/|application\/pdf)/.test(String(mime))) throw new Error('Solo imágenes o PDF.');
+      if (String(b64).length > 12e6) throw new Error('Archivo muy pesado (máximo ~9 MB).');
+      await subir(id, nombre, mime, b64, false);
+      return { ok: true };
+    },
+    apiVinculos: () => rpc('api_vinculos'),
+
+    /* ---------- emitir solicitud BBVA ---------- */
+    apiEmitList: () => rpc('api_emit_list'),
+    async apiEmitPrev(t, i) { return emiFields(await rpc('api_emit_prev', { p_i: +i })); },
+    async apiEmitFondo() {
+      const [a, b] = await Promise.all(['bbva/fondo-a.jpg', 'bbva/fondo-b.jpg'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error('Falta la plantilla de BBVA.'); return r.blob(); }).then(b64De)));
+      return JSON.stringify({ a: a, b: b });
+    },
+    async apiEmitir(t, i, f, asesor, prep, p64) {
+      if (!p64) throw new Error('No se pudo generar el PDF. Revisa tu internet e inténtalo de nuevo.');
+      const sol = await rpc('api_emitir', { p_i: +i, f: f || {}, p_asesor: String(asesor || '') });
+      const nombre = ('SOLICITUD BBVA - ' + sol.nombre).replace(/[\\/:*?"<>|]/g, ' ') + '.pdf';
+      const id = await subir(sol.id, nombre, 'application/pdf', p64, true);
+      return { sol: sol, pdf: { id: id, name: nombre, mime: 'application/pdf', b64: p64 } };
+    },
+
+    /* ---------- bitácora de entregas ---------- */
+    apiBitEstado: (t, fecha) => rpc('api_bit_estado', { p_fecha: String(fecha || '') }),
+    apiBitSolicitar: (t, d) => rpc('api_bit_solicitar', { d: d || {} }),
+    apiBitAgregar: (t, d) => rpc('api_bit_agregar', { d: d || {} }),
+    apiBitDecidir: (t, id, ok) => rpc('api_bit_decidir', { p_id: String(id), p_ok: !!ok }),
+    apiBitGuardar: (t, id, d) => rpc('api_bit_guardar', { p_id: String(id), d: d || {} }),
+    apiBitBorrar: (t, id) => rpc('api_bit_borrar', { p_id: String(id) }),
+    apiBitOrden: (t, fecha, ids) => rpc('api_bit_orden', { p_fecha: String(fecha || ''), ids: ids || [] }),
 
     /* ---------- diagnóstico ---------- */
     apiDiag: async () => ({ total: 0, pasos: [{ n: 'Servidor Supabase', ms: 0, e: '', sz: 0 }] })
