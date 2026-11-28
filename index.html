@@ -912,6 +912,7 @@ input[type=date]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http:%2F
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="api.js"></script>
+<script src="ine-editor.js"></script>
 <script>
 
 (function(){var log=[];window.__booted=0;
@@ -1402,7 +1403,7 @@ async function solUp(fl){const tot=fl.length,q=fl.slice(),fail=[];let ok=0;if(!t
   const w=async()=>{while(q.length){const f=q.shift();try{const x=await shrink(f);await api('apiSolUpload',sess.token,so,x.n,x.m,x.b);ok++}catch(er){fail.push(f.name+': '+er.message)}toast('Subiendo '+(ok+fail.length)+' de '+tot+'…')}};
   await Promise.all([w(),w(),w()]);toast(fail.length?('Se subieron '+ok+' de '+tot+'. No se pudo: '+fail.join(' | ')):(tot>1?'Los '+tot+' documentos se subieron.':'Documento subido.'));solOpen(so)}
 function sineHTML(){const ck=SV('<path d="M4 10.5l4 4 8-9"/>',13),h=(sd,t)=>`<div class="pvhalf${sineS[sd]?' ok':''}" data-sh="${sd}" tabindex="0">${sineS[sd]?`<img src="${sineS[sd].thumb}" alt="${t}"><span class="pvhalf-t">${ck} ${t}</span>`:`<span class="pvhalf-e">${IC.file}<b>${t}</b><small>Foto sin recortar</small></span>`}<input type="file" accept="image/&#42;" data-sineinp="${sd}" hidden></div>`;
-  return `<div class="sine"><div class="sine-h"><b>INE por ambos lados</b><small>Sube las dos fotos sin recortar: se enderezan, se recortan y se arma un solo PDF.</small></div><div class="pvhalves">${h('f','Frente')}${h('r','Reverso')}</div></div>`}
+  return `<div class="sine"><div class="sine-h"><b>INE por ambos lados</b><small>Sube las dos fotos: ajustas las esquinas, la giras si hace falta y se arma un solo PDF.</small></div><div class="pvhalves">${h('f','Frente')}${h('r','Reverso')}</div></div>`}
 async function sineSet(sd,file){if(!so||!file)return;try{if(String(file.type||'').indexOf('image')!==0)return toast('Sube la foto del '+(sd==='f'?'frente':'reverso')+' (JPG o PNG).');sineS[sd]=await IMGP.cropJpeg(file,true,true);solModal();
   if(sineS.f&&sineS.r){toast('Armando el PDF de la INE…');const b=await IMGP.inePdf(sineS.f,sineS.r),s=(sols||[]).find(x=>x.id===so);await api('apiSolUpload',sess.token,so,'INE - '+(s?s.nombre:'cliente')+'.pdf','application/pdf',b);sineS={};toast('INE subida en un solo PDF.');solOpen(so)}}catch(x){toast(x.message||'No se pudo procesar la foto.')}}
 document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('[data-sh]');if(h&&!e.target.closest('input')){sineHot=h;const i=h.querySelector('input');if(i)i.click()}});
@@ -3158,6 +3159,7 @@ const IMGP = (() => {
     return {rot: true, co: best.co, si: best.si, x1: (best.x1 - mx) / sc, y1: (best.y1 - my) / sc, w: (best.x2 - best.x1 + 2 * mx) / sc, h: (best.y2 - best.y1 + 2 * my) / sc};
   }
   async function cropJpeg(file, crop, land) {
+    if (crop && land && window.INE_EDIT) return await window.INE_EDIT(file);   // INE: pantalla para ajustar esquinas y girar
     const bmp = await bmpOf(file), r = crop ? cropRect(bmp) : {rot: false, x: 0, y: 0, w: bmp.width, h: bmp.height}, sc = Math.min(1, 1800 / Math.max(r.w, r.h));
     let c = document.createElement('canvas'); c.width = Math.max(8, Math.round(r.w * sc)); c.height = Math.max(8, Math.round(r.h * sc)); let x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
     if (r.rot) { x.setTransform(r.co * sc, -r.si * sc, r.si * sc, r.co * sc, -r.x1 * sc, -r.y1 * sc); x.drawImage(bmp, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0) }
