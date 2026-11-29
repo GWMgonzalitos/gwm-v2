@@ -1209,7 +1209,7 @@ async function saveRec(id,f,quiet){const r=regs.find(x=>x.id===id),old=Object.as
 
 
 function msg(t,er){const m=$('#msg');if(!m)return;m.textContent=t;m.className='msg'+(er?' er':'');m.style.display='block'}
-function logout(){try{GWM_DB.auth.signOut({scope:'local'})}catch(x){}try{solFlush()}catch(x){}FX.reset();FAC.reset();sess=null;qrErr=false;qrUrl=null;regs=[];asis=[];VER={r:'',a:''};loadAll=false;more=false;hdrP=null;solReset();try{sessionStorage.removeItem('gwm_s')}catch(x){}view='form';render()}
+function logout(){try{GWM_SALIR()}catch(x){}try{solFlush()}catch(x){}FX.reset();FAC.reset();sess=null;qrErr=false;qrUrl=null;regs=[];asis=[];VER={r:'',a:''};loadAll=false;more=false;hdrP=null;solReset();try{sessionStorage.removeItem('gwm_s')}catch(x){}view='form';render()}
 
 function adopt(x){if(x&&x.__v){if(x.__sync)VER.r=x.__v;delete x.__v;delete x.__sync}return x}
 async function setSub(t){const id=t.dataset.id,r=regs.find(x=>x.id===id);if(!r){t.checked=!t.checked;return}const v=t.checked,old=!!r.subido,td=t.parentNode;r.subido=v;td.classList.toggle('on',v);

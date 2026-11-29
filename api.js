@@ -9,7 +9,19 @@
   const correo = u => String(u || '').trim().toLowerCase().replace(/\s+/g, '') + DOMINIO;
   const err = m => new Error(String(m || 'Error').replace(/^.*?ERROR:\s*/, ''));
 
+  /* Una sola sesión por navegador: si en otra pestaña se entró con otro usuario, esta pestaña ya no es válida. */
+  async function checa() {
+    const u = sessionStorage.getItem('gwm_uid'); if (!u) return;
+    const { data } = await db.auth.getSession();
+    if (!data.session || data.session.user.id !== u) throw new Error('Tu sesión venció. Inicia sesión nuevamente (se entró con otro usuario en este navegador).');
+  }
+  window.GWM_SALIR = async function () {
+    const u = sessionStorage.getItem('gwm_uid'); sessionStorage.removeItem('gwm_uid');
+    try { const { data } = await db.auth.getSession(); if (data.session && (!u || data.session.user.id === u)) await db.auth.signOut({ scope: 'local' }); } catch (e) {}
+  };
+
   async function rpc(fn, args) {
+    await checa();
     const { data, error } = await db.rpc(fn, args || {});
     if (error) throw err(error.message);
     return data;
@@ -36,6 +48,7 @@
   /* Supabase no acepta acentos ni Ñ en el nombre del archivo: García → Garcia, Treviño → Trevino */
   const limpiaNom = n => String(n || 'archivo').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7E]/g, '').replace(/[\\/:*?"<>|#%{}^~\[\]`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100) || 'archivo';
   async function listar(id) {
+    await checa();
     const { data, error } = await EXP().list(String(id), { limit: 200, sortBy: { column: 'created_at', order: 'asc' } });
     if (error) throw new Error('No se pudieron leer los documentos.');
     return (data || []).filter(x => x.id).map(x => ({ id: id + '/' + x.name, name: x.name, m: (x.metadata && x.metadata.mimetype) || mimeDe(x.name) }));
@@ -44,6 +57,7 @@
   async function subir(id, nombre, mime, b64, reemplazar) {
     let n = limpiaNom(nombre);
     if (!/\.[a-z0-9]{2,5}$/i.test(n)) n += mime === 'application/pdf' ? '.pdf' : mime === 'image/png' ? '.png' : '.jpg';
+    await checa();
     const blob = blobDe(b64, mime);
     for (let k = 1; k < 30; k++) {
       const nm = k === 1 ? n : n.replace(/(\.[^.]+)$/, ' (' + k + ')$1');
@@ -100,6 +114,7 @@
     async apiLogin(usuario, pass) {
       const { error } = await db.auth.signInWithPassword({ email: correo(usuario), password: String(pass || '') });
       if (error) throw new Error(/rate|too many/i.test(error.message) ? 'Demasiados intentos. Espera 10 minutos.' : 'Usuario o contraseña incorrectos.');
+      try { const { data } = await db.auth.getSession(); sessionStorage.setItem('gwm_uid', data.session.user.id); } catch (e) {}
       try { return await rpc('api_login'); }
       catch (e) { await db.auth.signOut({ scope: 'local' }); throw new Error('Tu usuario no tiene rol asignado. Pídele al gerente que lo active.'); }
     },
@@ -167,6 +182,7 @@
       return { datos: datos, files: files };
     },
     async apiSolFile(t, id, fid) {
+      await checa();
       const { data, error } = await EXP().download(fid);
       if (error) throw new Error('No se pudo abrir el archivo.');
       return { name: fid.split('/').pop(), mime: data.type || mimeDe(fid), b64: await b64De(data) };
