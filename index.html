@@ -720,6 +720,8 @@ input[type=date]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http:%2F
 .btn.sm:has(svg){display:inline-flex;align-items:center;gap:8px}
 @media(min-width:821px){.brh,.bre,.brs{grid-template-columns:104px 56px 84px minmax(80px,1fr) minmax(56px,.6fr) minmax(104px,1.1fr) minmax(90px,1fr) minmax(76px,.7fr) minmax(90px,1.3fr) 84px!important;gap:8px!important}.bc[data-l="Entrega"]{white-space:nowrap}}
 .fzg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dkcas.an>*{animation:dkcas .32s ease both}.dkcas.an>*:nth-child(2){animation-delay:.03s}.dkcas.an>*:nth-child(3){animation-delay:.06s}.dkcas.an>*:nth-child(4){animation-delay:.09s}.dkcas.an>*:nth-child(5){animation-delay:.12s}.dkcas.an>*:nth-child(6){animation-delay:.15s}.dkcas.an>*:nth-child(7){animation-delay:.18s}.dkcas.an>*:nth-child(n+8){animation-delay:.21s}
+@keyframes dkcas{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 #contapp{display:grid;gap:16px}.ct-box{border:1px solid #e6ebf2;border-radius:16px;padding:18px 20px;background:#fff}
 .ct-q{flex:1;min-width:200px;display:flex;align-items:center;gap:8px;background:#f1f4f8;border-radius:11px;padding:0 12px;color:#64748b}.ct-q input{border:0!important;background:transparent!important;box-shadow:none!important;padding:10px 0;width:100%}
 .ct-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}.ct-h h3{margin:0 0 2px}.ct-sel{display:flex;gap:8px}.ct-sel select,.ct-f select{width:auto}
@@ -730,7 +732,8 @@ input[type=date]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http:%2F
 .ct-curva{width:100%;height:170px;display:block}.ct-as{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ct-as span{background:#f1f4f8;border-radius:20px;padding:4px 10px;font-size:12px;color:#334155}
 .ct-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.ct-seg{display:flex;background:#f1f4f8;border-radius:11px;padding:3px}.ct-seg button{border:0;background:transparent;padding:7px 12px;border-radius:9px;cursor:pointer;font-weight:600;color:#475569}.ct-seg button.on{background:#fff;color:#0f1b2d;box-shadow:0 1px 3px #0f1b2d22}.ct-seg small{color:#94a3b8;font-weight:700}
 .ct-list{display:flex;flex-direction:column;gap:8px}.ct-r{display:grid;grid-template-columns:100px minmax(0,2fr) 1fr 120px;gap:12px;align-items:center;border:1px solid #e6ebf2;border-radius:12px;padding:10px 14px}.ct-n b{display:block}.ct-n small{color:#64748b}
-.ct-as1{background:#f1f4f8;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600}.ct-e{border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700}.ct-e.a{background:#fef3c7;color:#92400e}.ct-e.f{background:#dcfce7;color:#166534}
+.ct-as1{background:#f1f4f8;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600}.ct-r.g{grid-template-columns:100px minmax(0,2fr) 110px 1fr 120px}.ct-bk{background:#eef2ff;color:#3730a3;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700}
+.ct-e{border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700}.ct-e.a{background:#fef3c7;color:#92400e}.ct-e.f{background:#dcfce7;color:#166534}
 @media (max-width:760px){.ct-body{grid-template-columns:1fr}.ct-r{grid-template-columns:1fr auto;gap:4px 10px}.ct-d{grid-column:1/-1;font-size:12px;color:#64748b}}.al-nom{margin-bottom:14px}.al-nom small{display:block;color:#15803d;font-size:12px;margin-top:5px}.al-nom small:empty{display:none}#fx-alta{color:#0f766e;font-weight:600}#fx-alta:empty{display:none}.fzh{grid-column:1/-1;margin:0;color:var(--mut);font-size:13px}
 .fzt{border:2px dashed #cbd5e1;border-radius:16px;padding:12px;background:#f8fafc;display:flex;flex-direction:column;gap:10px;cursor:pointer;outline:none;transition:border-color .15s,background .15s}
 .fzt.w2{grid-column:1/-1}.fzt:hover{border-color:#94a3b8;background:#f1f5f9}.fzt.drag{border-color:#0f1b2d;background:#e8edf5}.fzt.ok{border-style:solid;border-color:#bbf7d0;background:#f4fdf7}
@@ -1110,9 +1113,9 @@ function cfgHTML(){EQS={};(cfg.asesores||[]).forEach(a=>{EQS[a]=eqDe(a)});const 
 <label>Cuenta BANORTE<input class="cfgi" id="r4" value="${esc(rb('BANORTE'))}"></label><label>Cuenta BBVA<input class="cfgi" id="r5" value="${esc(rb('BBVA'))}"></label></div></div>
 <button class="btn sm" data-act="savecfg">Guardar configuración</button>`}
 function intHTML(){const r=sess.r,G=r==='G';
- let TB=r==='L'?[['kpi','REDES'],['kdia','Leads, citas y visitas']]:r==='P'?[['bit','Bitácora']]:r==='F'?[['sol','Solicitudes'],['cont','Contratos'],['kpi',"KPI's"]]:G?[['datos','DATOS'],['asesor','Por asesor'],['sol','Solicitudes'],['kpi',"KPI's"],['bit','Bitácora'],['asis','Asistencia'],['rol','Rol de piso'],['plc','Prueba de manejo'],['cfg','Configuración']]:r==='R'?[['datos','DATOS'],['bit','Bitácora'],['asis','Asistencia'],['rol','Rol de piso'],['plc','Prueba de manejo']]:[['asesor','Mis clientes'],['reg','Registro'],['sol','Solicitudes'],['bit','Bitácora']].concat(sess.rec?[['rec','Aplicación de recibo']]:[],[['mia','Asistencia'],['rolv','Rol de piso'],['plc','Prueba de manejo']]);
+ let TB=r==='L'?[['kpi','REDES'],['kdia','Leads, citas y visitas']]:r==='P'?[['bit','Bitácora']]:r==='F'?[['sol','Solicitudes'],['cont','Contratos'],['kpi',"KPI's"]]:G?[['datos','DATOS'],['asesor','Por asesor'],['sol','Solicitudes'],['cont','Contratos'],['kpi',"KPI's"],['bit','Bitácora'],['asis','Asistencia'],['rol','Rol de piso'],['plc','Prueba de manejo'],['cfg','Configuración']]:r==='R'?[['datos','DATOS'],['bit','Bitácora'],['asis','Asistencia'],['rol','Rol de piso'],['plc','Prueba de manejo']]:[['asesor','Mis clientes'],['reg','Registro'],['sol','Solicitudes'],['bit','Bitácora']].concat(sess.rec?[['rec','Aplicación de recibo']]:[],[['mia','Asistencia'],['rolv','Rol de piso'],['plc','Prueba de manejo']]);
  if(r==='A')TB=[['fact','Facturador'],['facs','Facturas']];else{const i=TB.findIndex(x=>x[0]==='sol');let k=i<0?TB.length:i+1;if(sess.alta){TB.splice(k,0,['alta','Alta de cliente']);k++}if(sess.fact){TB.splice(k,0,['fact','Facturador']);TB.push(['facs','Facturas'])}}if(r==='N')TB=[['sol','Solicitudes'],['alta','Alta de cliente'],['inv','Inventario'],['facs','Facturas']];
-if(r!=='P'&&r!=='L'&&(r!=='V'||sess.inv)){const i=TB.findIndex(x=>x[0]==='fact');TB.splice(i<0?TB.length:i+1,0,['inv','Inventario'])}
+if(r!=='P'&&r!=='L'&&r!=='F'&&(r!=='V'||sess.inv)){const i=TB.findIndex(x=>x[0]==='fact');TB.splice(i<0?TB.length:i+1,0,['inv','Inventario'])}
  if(sess.pv){const i=TB.findIndex(x=>x[0]==='inv'),j=TB.findIndex(x=>x[0]==='fact');TB.splice(i>=0?i+1:j>=0?j+1:TB.length,0,['pv','Post-venta'])}
  if(sess.owner)TB.push(['acc','Accesos de asesores']);
  HOME.nav(TB);if(tab==='home')return HOME.page();const SECD=r==='V'?['mia','rolv','plc','acc']:G?['asis','rol','plc','cfg']:[];
@@ -1371,9 +1374,9 @@ function solSec(){if(!solMi){solMi=true;solM=mkey(new Date().toISOString())}if(!
  <div class="flt"><select data-sa="m" id="solm"><option value="">Todos los meses</option>${[...new Set((sols||[]).map(s=>mkey(s.ts)).concat(mkey(new Date().toISOString())))].sort().reverse().map(k=>`<option value="${k}"${k===solM?' selected':''}>${mlab(k)}</option>`).join('')}</select><div class="dw"><input type="date" data-sa="d" id="sold" value="${esc(solD)}" title="Ver solo un día"><button type="button" class="ibx" id="sqdia" data-sa="qdia" title="Quitar el día" style="display:${solD?'':'none'}">${IC.x}</button></div><div class="sw">${IC.search}<input data-sa="q" placeholder="Buscar nombre, RFC, asesor…" value="${esc(solQ)}"></div></div><div id="cnt">${solCnt()}</div><div class="tw" id="soltbl">${solTbl()}</div>`}
 
 /* ---- Enlace del formulario de solicitud para el cliente (cada asesor manda el suyo) ---- */
-function flUrl(a){return location.origin+location.pathname.replace(/[^/]*$/,'')+'solicitud.html'+(a?'?asesor='+encodeURIComponent(a):'')}
-async function flMandar(a){
- const url=flUrl(a),txt='¡Hola! Para iniciar tu solicitud de crédito en GWM Gonzalitos llena este formulario (toma unos 5 minutos):\n'+url;
+function flUrl(a,li){return location.origin+location.pathname.replace(/[^/]*$/,'')+'solicitud.html'+(li?'?liner='+encodeURIComponent(li):a?'?asesor='+encodeURIComponent(a):'')}
+async function flMandar(a,li){
+ const url=flUrl(a,li),txt='¡Hola! Para iniciar tu solicitud de crédito en GWM Gonzalitos llena este formulario (toma unos 5 minutos):\n'+url;
  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'Solicitud de crédito · GWM Gonzalitos',text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(txt)}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}
  toast('Enlace copiado. Pégalo en WhatsApp para el cliente.')}
@@ -1383,6 +1386,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-flink]');
  if(!b){if(!e.target.closest('#flpop'))flCerrar();return}
  if(sess&&sess.r==='V'){flMandar(sess.a);return}
+ if(sess&&sess.r==='N'){flMandar('',sess.a);return}
  if($('#flpop')){flCerrar();return}
  const r=b.getBoundingClientRect(),L=(cfg.asesores||[]),pop=document.createElement('div');pop.id='flpop';
  pop.style.cssText='position:fixed;z-index:9999;top:'+(r.bottom+6)+'px;left:'+Math.min(r.left,innerWidth-250)+'px;width:240px;max-height:min(60vh,420px);overflow:auto;background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 14px 40px rgba(2,6,23,.28);padding:6px';
@@ -3690,7 +3694,8 @@ const KPI = (() => {
 
 /* ===== Contratos por banco (F&I): meta del mes + clientes aprobados ===== */
 const CONT = (() => {
-  let box = null, D = null, mes = '', banco = '', fa = '', fe = '', q = '', editM = false, cargando = false;
+  let box = null, D = null, mes = '', banco = '', fa = '', fe = '', q = '', ff = '', editM = false, cargando = false;
+  const GER = () => D && D.banco === '*';
   const MES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   const hoyM = () => { const d = new Date(); return d.getFullYear() + '-' + P(d.getMonth() + 1) };
   const mLab = m => { const a = m.split('-'); return MES[+a[1] - 1] + ' ' + a[0] };
@@ -3725,31 +3730,33 @@ const CONT = (() => {
   function paint() {
     if (!box) return;
     if (!D) { box.innerHTML = '<div class="ct-box"><p class="mut">' + (cargando ? 'Cargando…' : 'No se pudo cargar.') + '</p></div>'; return }
-    const L = D.lista, firm = L.filter(x => x.estatus === 'Financiado'), apro = L.filter(x => x.estatus === 'Aprobado'), n = firm.length, meta = D.meta || 0;
+    const G = GER(), L = G && ff ? D.lista.filter(x => x.banco === ff) : D.lista, firm = L.filter(x => x.estatus === 'Financiado'), apro = L.filter(x => x.estatus === 'Aprobado'), n = firm.length;
+    const meta = G ? ((D.metas || {})[ff || '*'] || 0) : (D.meta || 0), nomB = G ? (ff || 'Todas las financieras') : D.banco;
+    const finan = G ? Array.from(new Set(D.lista.map(x => x.banco).concat(D.bancos || []))) : [];
     const falta = Math.max(0, meta - n), pct = meta ? Math.round(n / meta * 100) : 0;
     const msg = !meta ? 'Pon la meta del mes con el lápiz.' : n >= meta ? '¡Meta cumplida! ' + (n > meta ? '+' + (n - meta) + ' arriba de la meta.' : '') : 'Faltan <b>' + falta + '</b> contratos para la meta.';
     const ases = Array.from(new Set(L.map(x => x.asesor))).sort();
     const vis = L.filter(x => (!fa || x.asesor === fa) && (!fe || x.estatus === fe) && (!q || (x.nombre + ' ' + x.telefono + ' ' + x.asesor).toLowerCase().includes(q.toLowerCase())));
-    const porA = {}; firm.forEach(x => porA[x.asesor] = (porA[x.asesor] || 0) + 1);
-    const top = Object.keys(porA).sort((a, b) => porA[b] - porA[a]).slice(0, 6);
-    box.innerHTML = '<div class="ct-box"><div class="ct-h"><div><h3>Contratos firmados · ' + esc(D.banco) + '</h3><small class="mut">Cuentan las solicitudes que ' + esc(D.banco) + ' marcó como <b>Financiado</b> en el mes.</small></div><div class="ct-sel">'
-      + (D.bancos.length > 1 ? '<select data-ct="banco">' + D.bancos.map(b => '<option' + (b === D.banco ? ' selected' : '') + '>' + esc(b) + '</option>').join('') + '</select>' : '')
+    const porA = {}; firm.forEach(x => { const k = G && !ff ? x.banco : tcx(x.asesor); porA[k] = (porA[k] || 0) + 1 });
+    const top = Object.keys(porA).sort((a, b) => porA[b] - porA[a]).slice(0, G && !ff ? 20 : 6);
+    box.innerHTML = '<div class="ct-box"><div class="ct-h"><div><h3>Contratos firmados · ' + esc(nomB) + '</h3><small class="mut">Cuentan las solicitudes que ' + (G && !ff ? 'cada financiera' : esc(nomB)) + ' marcó como <b>Financiado</b> en el mes.</small></div><div class="ct-sel">'
+      + (G ? '<select data-ct="ff"><option value="">Todas las financieras</option>' + finan.map(b => '<option' + (b === ff ? ' selected' : '') + '>' + esc(b) + '</option>').join('') + '</select>' : '')
       + '<select data-ct="mes">' + meses().map(m => '<option value="' + m + '"' + (m === mes ? ' selected' : '') + '>' + mLab(m) + '</option>').join('') + '</select></div></div>'
       + '<div class="ct-body"><div class="ct-g">' + anillo(n, meta) + '<div class="ct-meta">' + (editM ? '<input type="number" min="0" inputmode="numeric" data-ct="mi" value="' + (meta || '') + '" placeholder="Meta"><button type="button" class="ct-ic ok" data-ct="mok" title="Guardar meta" aria-label="Guardar meta">' + I.ok + '</button><button type="button" class="ct-ic" data-ct="mno" title="Cancelar" aria-label="Cancelar">' + I.x + '</button>'
         : '<span>Meta de ' + MES[+mes.split('-')[1] - 1].toLowerCase() + ': <b>' + (meta || '—') + '</b></span><button type="button" class="ct-ic" data-ct="med" title="Cambiar la meta" aria-label="Cambiar la meta">' + I.edit + '</button>') + '</div>'
       + '<div class="ct-msg">' + msg + '</div>' + (meta ? '<div class="ct-bar"><i style="width:' + Math.min(100, pct) + '%"></i></div><small class="mut">' + pct + '% de la meta</small>' : '') + '</div>'
-      + '<div class="ct-c"><div class="ct-kp"><div><b>' + n + '</b><span>Firmados</span></div><div><b>' + apro.length + '</b><span>Aprobados sin firmar</span></div><div><b>' + falta + '</b><span>Faltan</span></div></div>' + curva(firm, meta)
-      + (top.length ? '<div class="ct-as">' + top.map(a => '<span>' + esc(tcx(a)) + ' <b>' + porA[a] + '</b></span>').join('') + '</div>' : '') + '</div></div></div>'
-      + '<div class="ct-box"><div class="ct-h"><div><h3>Clientes aprobados por ' + esc(D.banco) + '</h3><small class="mut">' + mLab(mes) + ' · de todos los asesores</small></div></div>'
+      + '<div class="ct-c"><div class="ct-kp"><div><b>' + n + '</b><span>Firmados</span></div><div><b>' + apro.length + '</b><span>Por firmar</span></div><div><b>' + falta + '</b><span>Faltan</span></div></div>' + curva(firm, meta)
+      + (top.length ? '<div class="ct-as">' + top.map(a => '<span>' + esc(a) + ' <b>' + porA[a] + '</b></span>').join('') + '</div>' : '') + '</div></div></div>'
+      + '<div class="ct-box"><div class="ct-h"><div><h3>Clientes aprobados' + (G && !ff ? '' : ' por ' + esc(nomB)) + '</h3><small class="mut">' + mLab(mes) + ' · de todos los asesores</small></div></div>'
       + '<div class="ct-f"><label class="ct-q">' + IC.search + '<input data-ct="q" placeholder="Buscar cliente, teléfono o asesor" value="' + esc(q) + '"></label>'
       + '<select data-ct="as"><option value="">Todos los asesores</option>' + ases.map(a => '<option value="' + esc(a) + '"' + (a === fa ? ' selected' : '') + '>' + esc(tcx(a)) + '</option>').join('') + '</select>'
-      + '<div class="ct-seg">' + [['', 'Todos', L.length], ['Aprobado', 'Aprobados', apro.length], ['Financiado', 'Firmados', n]].map(o => '<button type="button" data-ct="fe" data-v="' + o[0] + '" class="' + (fe === o[0] ? 'on' : '') + '">' + o[1] + ' <small>' + o[2] + '</small></button>').join('') + '</div></div>'
-      + (vis.length ? '<div class="ct-list">' + vis.map(x => '<div class="ct-r"><div class="ct-d"><b>' + fCorta(x.fecha) + '</b></div><div class="ct-n"><b>' + esc(x.nombre) + '</b><small>' + esc(x.telefono || '') + '</small></div><div><span class="ct-as1">' + esc(tcx(x.asesor)) + '</span></div><div><span class="ct-e ' + (x.estatus === 'Financiado' ? 'f' : 'a') + '">' + (x.estatus === 'Financiado' ? '✔ Firmado' : 'Aprobado') + '</span></div></div>').join('') + '</div>'
+      + '<div class="ct-seg">' + [['', 'Todos', L.length], ['Aprobado', 'Por firmar', apro.length], ['Financiado', 'Firmados', n]].map(o => '<button type="button" data-ct="fe" data-v="' + o[0] + '" class="' + (fe === o[0] ? 'on' : '') + '">' + o[1] + ' <small>' + o[2] + '</small></button>').join('') + '</div></div>'
+      + (vis.length ? '<div class="ct-list">' + vis.map(x => '<div class="ct-r' + (G ? ' g' : '') + '"><div class="ct-d"><b>' + fCorta(x.fecha) + '</b></div><div class="ct-n"><b>' + esc(x.nombre) + '</b><small>' + esc(x.telefono || '') + '</small></div>' + (G ? '<div><span class="ct-bk">' + esc(x.banco) + '</span></div>' : '') + '<div><span class="ct-as1">' + esc(tcx(x.asesor)) + '</span></div><div><span class="ct-e ' + (x.estatus === 'Financiado' ? 'f' : 'a') + '">' + (x.estatus === 'Financiado' ? '✔ Firmado' : 'Por firmar') + '</span></div></div>').join('') + '</div>'
         : '<p class="mut" style="padding:18px 4px">No hay clientes ' + (L.length ? 'con ese filtro' : 'aprobados en ' + mLab(mes).toLowerCase()) + '.</p>') + '</div>';
   }
   async function load() {
     cargando = true; paint();
-    try { D = await api('apiContratos', sess.token, banco, mes); banco = D.banco } catch (e) { D = null; toast(e.message) }
+    try { D = await api('apiContratos', sess.token, sess.r === 'G' ? '' : banco, mes); banco = D.banco } catch (e) { D = null; toast(e.message) }
     cargando = false; paint();
   }
   function mount(el) {
@@ -3762,13 +3769,14 @@ const CONT = (() => {
         else if (a === 'mno') { editM = false; paint() }
         else if (a === 'mok') {
           const v = parseInt(box.querySelector('[data-ct=mi]').value, 10); if (!(v >= 0)) return toast('Escribe la meta.');
-          try { await api('apiContratosMeta', sess.token, banco, mes, v); D.meta = v; editM = false; paint(); toast('Meta guardada') } catch (er) { toast(er.message) }
+          const bm = GER() ? (ff || '*') : banco;
+          try { await api('apiContratosMeta', sess.token, bm, mes, v); D.meta = v; D.metas = D.metas || {}; D.metas[GER() ? bm : banco] = v; editM = false; paint(); toast('Meta guardada') } catch (er) { toast(er.message) }
         }
         else if (a === 'fe') { fe = b.dataset.v; paint() }
       });
       el.addEventListener('change', e => {
         const a = e.target.dataset && e.target.dataset.ct;
-        if (a === 'mes') { mes = e.target.value; fa = ''; load() } else if (a === 'banco') { banco = e.target.value; fa = ''; load() } else if (a === 'as') { fa = e.target.value; paint() }
+        if (a === 'mes') { mes = e.target.value; fa = ''; load() } else if (a === 'ff') { ff = e.target.value; fa = ''; editM = false; paint() } else if (a === 'as') { fa = e.target.value; paint() }
       });
       el.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.ct === 'q') { q = e.target.value; const pos = e.target.selectionStart; paint(); const i = box.querySelector('[data-ct=q]'); i.focus(); i.setSelectionRange(pos, pos) } });
       el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.ct === 'mi') box.querySelector('[data-ct=mok]').click() });
@@ -3893,7 +3901,7 @@ const HOME = (() => {
   const RL = () => ({G: 'GERENTE', R: 'RECEPCIÓN', F: 'F&I', A: 'ADMINISTRACIÓN', P: 'PREVIAS', L: 'REDES', N: 'LINER'})[sess.r] || 'VENDEDOR';
   const RS = () => RL() + (sess.r === 'V' || sess.r === 'N' ? ' · ' + sess.a : '');
   const MODS = () => [['alta', 'Alta de cliente', IC.alta, '#0891b2'], ['fact', 'Facturador', IC.doc, '#2563eb'], ['inv', 'Inventario', IC.car, '#16a34a'], ['pv', 'Post-venta', IC.pv, '#7c3aed'], ['rec', 'Aplicación de recibo', IC.rcpt, '#d97706'], ['facs', 'Facturas', IC.facs, '#0f766e']];
-  const modsV = () => sess.r === 'V' ? MODS() : MODS().filter(x => NV.some(t => t[0] === x[0]));
+  const modsV = () => { const l = sess.r === 'V' ? MODS() : MODS().filter(x => NV.some(t => t[0] === x[0])); return l.filter(x => okM(x[0])).concat(l.filter(x => !okM(x[0]))) };
   const okM = k => sess.r !== 'V' || !!sess[k === 'facs' ? 'fact' : k];
   const nom = k => k === 'home' ? 'Inicio' : ((T1().concat(T2(), MODS()).find(x => x[0] === k) || [])[1] || '');
   const ov = () => document.getElementById('hov');
@@ -3926,10 +3934,13 @@ const HOME = (() => {
 
   const dkI = (x, ok) => ok ? '<button class="dkn' + (tab === x[0] ? ' on' : '') + '" data-act="tab" data-v="' + x[0] + '"><span class="dki" style="' + (x[3] && tab !== x[0] ? 'color:' + x[3] : '') + '">' + x[2] + '</span><b>' + x[1] + '</b></button>' :
     '<button class="dkn lk" data-h="up" data-k="' + x[0] + '"><span class="dki">' + x[2] + '</span><b>' + x[1] + '</b><span class="dkl">' + I.lock + '</span></button>';
+  let sideAnt = '';
   function side() {
+    const enInicio = tab === 'home', cas = !enInicio && sideAnt === 'home'; sideAnt = tab;
+    const princ = enInicio ? '' : '<div class="dkcas' + (cas ? ' an' : '') + '">' + (T1().length ? '<h5>Principal</h5>' : '') + T1().map(x => dkI(x, true)).join('') + (T2().length ? '<h5>Más</h5>' + T2().map(x => dkI(x, true)).join('') : '') + '</div>';
     return '<aside class="dks"><div class="dkb"><div class="brand">GWM GONZALITOS<small>' + esc(RL()) + '</small></div></div><nav class="dkv">' +
       '<button class="dkn' + (tab === 'home' ? ' on' : '') + '" data-act="tab" data-v="home"><span class="dki">' + I.home + '</span><b>Inicio</b></button>' +
-      (T1().length ? '<h5>Principal</h5>' : '') + T1().map(x => dkI(x, true)).join('') + (T2().length ? '<h5>Más</h5>' + T2().map(x => dkI(x, true)).join('') : '') +
+      princ +
       (modsV().length ? '<h5>Módulos</h5>' : '') + modsV().map(x => dkI(x, okM(x[0]))).join('') + '</nav>' +
       '<div class="dkf"><div class="dku"><span class="dka">' + esc(String(sess.a || sess.u || '?').replace(/^EQ\d+\s+/i, '').charAt(0).toUpperCase()) + '</span><span class="dkun"><b>' + esc(String(sess.a || sess.u).replace(/^EQ\d+\s+/i, '')) + '</b><small>' + esc(sess.u) + '</small></span>' +
       '<button class="dkq" data-act="go" data-v="form" title="Registro público" aria-label="Registro público">' + I.form + '</button><button class="dkq" data-act="logout" title="Salir" aria-label="Salir">' + I.out + '</button></div></div></aside>';

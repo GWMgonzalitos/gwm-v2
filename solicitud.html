@@ -258,6 +258,7 @@
 /* ---- Formulario de solicitud de crédito: guarda directo en Supabase ---- */
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
 const ASESOR = new URLSearchParams(location.search).get('asesor') || '';   // cada asesor comparte su propio enlace: ...solicitud.html?asesor=Ivan
+const LINER = new URLSearchParams(location.search).get('liner') || '';     // y cada liner el suyo: ...solicitud.html?liner=Esthefany
 const secs = [...document.querySelectorAll('.sec:not(#listo)')];
 const form = document.getElementById('form');
 let paso = 0;
@@ -357,7 +358,7 @@ document.getElementById('sig').onclick = async () => {
 function datos() {
   const ec = radio('estadoCivil');
   return {
-    asesor: ASESOR,
+    asesor: ASESOR, liner: LINER,
     nombre: $v('nombre').toUpperCase(), telefono: $v('telefono'), rfc: $v('rfc'), correo: $v('correo').toLowerCase(),
     estadoCivil: ec === 'OTRO' ? $v('estadoCivilOtro').toUpperCase() : ec,
     calle: $v('calle'), colonia: $v('colonia'), ciudad: $v('ciudad'), estado: $v('estado'), cp: $v('cp'), antRes: $v('antRes'),
