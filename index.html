@@ -2413,7 +2413,8 @@ const FX = (() => {
     let ALK = '';
     async function altaLink() {
       const nc = $$('#fx-nombreCompleto'); if (!nc || (cur && cur.folio)) return;
-      const n = nc.value.trim().replace(/\s+/g, ' '); if (n.split(' ').length < 2) return; const k = n.toUpperCase(); if (k === ALK) return; ALK = k;
+      const v = id => { const e = $$('#fx-' + id); return e ? e.value.trim() : ''; };
+      const n = (nc.value.trim() || [v('nombres'), v('paterno'), v('materno')].filter(Boolean).join(' ')).replace(/\s+/g, ' '); if (n.split(' ').length < 2) return; const k = n.toUpperCase(); if (k === ALK) return; ALK = k;
       let a; try { a = await api('apiAltaBuscar', sess.token, n); } catch (e) { return; } if (!a || ALK !== k) return;
       const set = (id, v) => { const e = $$('#fx-' + id); if (e && !e.value.trim() && v) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); } };
       set('telefono', a.telefono); set('correo', a.correo);
@@ -2431,6 +2432,7 @@ const FX = (() => {
       toast('📎 Se conectó el Alta de cliente de ' + a.nombre);
     }
     ['focusout', 'change'].forEach(ev => document.addEventListener(ev, e => { if (e.target && e.target.id && /^fx-(nombreCompleto|nombres|paterno|materno)$/.test(e.target.id)) setTimeout(altaLink, 150); }));
+    document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#fx-s5')) altaLink(); });
     async function ineObj(b) { if (b && b.w) return b; const bm = await createImageBitmap(new Blob([b], { type: 'image/jpeg' })); return { bytes: b, w: bm.width, h: bm.height }; }
     function vForm() {
       FZ.ineF = FZ.ineR = FZ.curp = FZ.vig = FZ.csf = null; FZ.comp = []; ALK = '';
