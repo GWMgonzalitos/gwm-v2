@@ -472,6 +472,17 @@
 
     /* ---------- bitácora: facturas pagadas para llenar la solicitud ---------- */
     apiBitFacturas: () => rpc('api_bit_facturas'),
+    /* Alta de cliente: se guarda con sus documentos y el Facturador la reusa por nombre */
+    apiAltaPiso: () => rpc('api_alta_piso'),
+    apiAltaBuscar: (t, nombre) => rpc('api_alta_buscar', { p_nombre: String(nombre || '') }),
+    async apiAltaGuardar(t, d, archivos) {
+      const r = await rpc('api_alta_guardar', { d: d }), id = r.id, ok = [];
+      try {
+        for (const f of (archivos || [])) { await subirF('altas/' + id + '/' + f.name, blobDe(f.b64, f.mime), true); ok.push(f.name); }
+      } finally { await rpc('api_alta_archivos', { p_id: id, lista: ok }); }
+      return { id: id, archivos: ok };
+    },
+    apiAltaArchivo: (t, id, nombre) => bajarF('altas/' + id + '/' + nombre, true),
 
     /* ---------- diagnóstico ---------- */
     apiDiag: async () => ({ total: 0, pasos: [{ n: 'Servidor Supabase', ms: 0, e: '', sz: 0 }] })

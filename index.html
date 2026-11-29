@@ -719,7 +719,7 @@ input[type=date]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http:%2F
 @media(max-width:820px){.bre,.brs{border-radius:16px!important}}
 .btn.sm:has(svg){display:inline-flex;align-items:center;gap:8px}
 @media(min-width:821px){.brh,.bre,.brs{grid-template-columns:104px 56px 84px minmax(80px,1fr) minmax(56px,.6fr) minmax(104px,1.1fr) minmax(90px,1fr) minmax(76px,.7fr) minmax(90px,1.3fr) 84px!important;gap:8px!important}.bc[data-l="Entrega"]{white-space:nowrap}}
-.fzg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fzh{grid-column:1/-1;margin:0;color:var(--mut);font-size:13px}
+.fzg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.al-nom{margin-bottom:14px}.al-nom small{display:block;color:#15803d;font-size:12px;margin-top:5px}.al-nom small:empty{display:none}#fx-alta{color:#0f766e;font-weight:600}#fx-alta:empty{display:none}.fzh{grid-column:1/-1;margin:0;color:var(--mut);font-size:13px}
 .fzt{border:2px dashed #cbd5e1;border-radius:16px;padding:12px;background:#f8fafc;display:flex;flex-direction:column;gap:10px;cursor:pointer;outline:none;transition:border-color .15s,background .15s}
 .fzt.w2{grid-column:1/-1}.fzt:hover{border-color:#94a3b8;background:#f1f5f9}.fzt.drag{border-color:#0f1b2d;background:#e8edf5}.fzt.ok{border-style:solid;border-color:#bbf7d0;background:#f4fdf7}
 .fzb{display:flex;gap:12px;align-items:center;position:relative}.fzb img{width:74px;height:52px;object-fit:cover;border-radius:10px;border:1px solid var(--line);flex:none}
@@ -2372,7 +2372,7 @@ const FX = (() => {
       const lk = FZLINK[k] ? '<a class="fzl" href="' + FZLINK[k][0] + '" target="_blank" rel="noopener" data-fzlink>' + FZEXT + '<span>' + FZLINK[k][1] + '</span></a>' : '';
       return '<div class="fzt' + (n ? ' ok' : '') + (k === 'comp' ? ' w2' : '') + '" data-fz="' + k + '" tabindex="0"><div class="fzb">' + (th ? '<img src="' + th + '" alt="">' : '<span class="fze">' + IC.file + '</span>') + '<div class="fzx"><b>' + FZT[k][0] + (n ? ' <em>✔' + (k === 'comp' ? ' ' + n : '') + '</em>' : '') + '</b><small>' + (n && k !== 'comp' && v && v.name ? esc(v.name) : FZT[k][1]) + '</small><small id="fx-sv-' + k + '"></small></div>' + (n ? '<button type="button" class="fzr" data-fzx="' + k + '" title="Quitar" aria-label="Quitar">' + IC.x + '</button>' : '') + '</div>' + lk + '<input type="file" id="fx-fz-' + k + '" ' + (k === 'curp' || k === 'csf' || k === 'comp' ? 'accept="application/pdf,image/&#42;"' : 'accept="image/&#42;"') + (k === 'comp' ? ' multiple' : '') + ' hidden></div>';
     }
-    function fzHTML() { return '<div class="fzg"><p class="fzh">Arrastra los archivos, pégalos con Ctrl+V o toca cada recuadro.</p>' + ['ineF', 'ineR', 'curp', 'vig', 'comp', 'csf'].map(fzTile).join('') + '</div>'; }
+    function fzHTML() { return '<div class="fzg"><p class="fzh">Arrastra los archivos, pégalos con Ctrl+V o toca cada recuadro.</p><p class="fzh" id="fx-alta"></p>' + ['ineF', 'ineR', 'curp', 'vig', 'comp', 'csf'].map(fzTile).join('') + '</div>'; }
     function fzPaint(k) { const t = $$('#fx-s5 [data-fz="' + k + '"]'); if (!t) return; const keepSv = 6; const sv = t.querySelector('#fx-sv-' + k), txt = sv ? sv.textContent : ''; t.outerHTML = fzTile(k); const s2 = $$('#fx-s5 #fx-sv-' + k); if (s2 && !FZ[k] && !(k === 'comp' && FZ.comp.length)) s2.textContent = txt; fzBind(); }
     function fzBind() { ['ineF', 'ineR', 'curp', 'vig', 'comp', 'csf'].forEach(k => { const i = $$('#fx-fz-' + k); if (i) i.onchange = () => { const f = [...i.files]; i.value = ''; fzAdd(k, f); }; }); }
     async function fzAdd(k, files) {
@@ -2410,9 +2410,30 @@ const FX = (() => {
     document.addEventListener('dragleave', e => { const z = e.target.closest && e.target.closest('[data-fz]'); if (z) z.classList.remove('drag'); });
     document.addEventListener('drop', e => { const z = e.target.closest && e.target.closest('#fx-s5 [data-fz]'); if (!z) return; e.preventDefault(); z.classList.remove('drag'); const fl = [...(e.dataTransfer && e.dataTransfer.files || [])]; if (!fl.length) return; fzAdd(z.dataset.fz, z.dataset.fz === 'comp' ? fl : fl.slice(0, 1)); });
     document.addEventListener('paste', e => { if (!$$('#fx-s5') || !$$('#fx-s5').classList.contains('on')) return; const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'file') return; const fl = [...(e.clipboardData && e.clipboardData.files || [])]; if (!fl.length) return; e.preventDefault(); const k = fzDest(fl); fzAdd(k, k === 'comp' ? fl : fl.slice(0, 1)); });
+    let ALK = '';
+    async function altaLink() {
+      const nc = $$('#fx-nombreCompleto'); if (!nc || (cur && cur.folio)) return;
+      const n = nc.value.trim().replace(/\s+/g, ' '); if (n.split(' ').length < 2) return; const k = n.toUpperCase(); if (k === ALK) return; ALK = k;
+      let a; try { a = await api('apiAltaBuscar', sess.token, n); } catch (e) { return; } if (!a || ALK !== k) return;
+      const set = (id, v) => { const e = $$('#fx-' + id); if (e && !e.value.trim() && v) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); } };
+      set('telefono', a.telefono); set('correo', a.correo);
+      const compVacio = !FZ.comp.length, hechos = [];
+      for (const nm of (a.archivos || [])) {
+        let x; try { x = await api('apiAltaArchivo', sess.token, a.id, nm); } catch (e) { x = null; } if (!x || ALK !== k) continue;
+        const u8 = b64u8(x.b64), pdf = /\.pdf$/i.test(nm), blob = new Blob([u8], { type: pdf ? 'application/pdf' : 'image/jpeg' }), file = new File([blob], nm, { type: blob.type }), th = pdf ? '' : URL.createObjectURL(blob);
+        if (/^INE_FRENTE/.test(nm) && !FZ.ineF) { FZ.ineF = Object.assign(await ineObj(u8), { thumb: th, name: 'Del Alta de cliente' }); hechos.push('ineF'); }
+        else if (/^INE_REVERSO/.test(nm) && !FZ.ineR) { FZ.ineR = Object.assign(await ineObj(u8), { thumb: th, name: 'Del Alta de cliente' }); hechos.push('ineR'); }
+        else if (/^COMPROBANTE/.test(nm) && compVacio) { FZ.comp.push({ file: file, pdf: pdf, thumb: th }); if (hechos.indexOf('comp') < 0) hechos.push('comp'); }
+        else if (/^CSF/.test(nm) && !FZ.csf) { FZ.csf = { file: file, pdf: pdf, name: 'Del Alta de cliente', thumb: th }; hechos.push('csf'); }
+      }
+      hechos.forEach(fzPaint); if (hechos.length) ui.dirty = true;
+      const no = $$('#fx-alta'); if (no) no.innerHTML = '📎 Se conectó el <b>Alta de cliente</b> del ' + esc(a.fecha) + (hechos.length ? '. ' + (hechos.indexOf('csf') >= 0 ? 'La INE, el comprobante y la constancia' : 'La INE y el comprobante') + ' ya están cargados.' : '.');
+      toast('📎 Se conectó el Alta de cliente de ' + a.nombre);
+    }
+    ['focusout', 'change'].forEach(ev => document.addEventListener(ev, e => { if (e.target && e.target.id && /^fx-(nombreCompleto|nombres|paterno|materno)$/.test(e.target.id)) setTimeout(altaLink, 150); }));
     async function ineObj(b) { if (b && b.w) return b; const bm = await createImageBitmap(new Blob([b], { type: 'image/jpeg' })); return { bytes: b, w: bm.width, h: bm.height }; }
     function vForm() {
-      FZ.ineF = FZ.ineR = FZ.curp = FZ.vig = FZ.csf = null; FZ.comp = [];
+      FZ.ineF = FZ.ineR = FZ.curp = FZ.vig = FZ.csf = null; FZ.comp = []; ALK = '';
       const b = $$('#fx-body');
       b.innerHTML = `
 <div class="fxtop"><div class="sw2"><input id="fx-ref" placeholder="Corregir una factura: folio, No. de cliente, No. de factura o nombre" autocomplete="off"></div><button type="button" class="rb-btn sm alt" id="fx-cargar">Cargar</button><button type="button" class="rb-btn sm alt" id="fx-ultima" title="Cargar la última factura que capturaste">Última</button><button type="button" class="rb-btn sm alt" id="fx-limpiar" title="Borra todo lo capturado y empieza una factura en blanco">Limpiar formulario</button></div>
@@ -4114,7 +4135,8 @@ const FAC = (() => {
 })();
 
 const ALTA = (() => {
-  const S = {f: null, r: null, dom: [], csf: null}; let hot = '', root = null;
+  const S = {f: null, r: null, dom: [], csf: null}; let hot = '', root = null, PISO = [], auto = {tel: '', mail: ''};
+  const KEY = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).filter(Boolean).sort().join(' ');
   const T = {f: 'INE · frente', r: 'INE · reverso'};
   const ROT = SV('<path d="M16 10a6 6 0 1 1-2-4.5M16 3v4h-4"/>', 18), PDFI = SV('<path d="M5 2.5h7l4 4v11H5zM12 2.5v4h4"/>', 18);
   const u8b = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s); };
@@ -4151,10 +4173,23 @@ const ALTA = (() => {
   }
   function mount(e) {
     root = e; S.f = S.r = S.csf = null; S.dom = [];
-    e.innerHTML = '<div class="rb fx alta"><h2>Alta de cliente</h2><p class="rb-sub">Antes del Facturador: arma la hoja que Administración necesita para darte el número de cliente. La INE por ambos lados, ajustada y recortada, el comprobante de domicilio (PDF o foto), el correo y el teléfono. La constancia de situación fiscal es opcional.</p><div class="fzg">' + tile('f') + tile('r') + '</div><div class="fzg" style="margin-top:12px">' + tile('dom') + tile('csf') + '</div>' +
+    e.innerHTML = '<div class="rb fx alta"><h2>Alta de cliente</h2><p class="rb-sub">Antes del Facturador: arma la hoja que Administración necesita para darte el número de cliente. La INE por ambos lados, ajustada y recortada, el comprobante de domicilio (PDF o foto), el correo y el teléfono. La constancia de situación fiscal es opcional.</p><div class="rb-f al-nom"><label>Nombre completo del cliente</label><input id="al-nom" list="al-piso" autocomplete="off" autocapitalize="characters" placeholder="Escríbelo o elige uno de tus clientes de piso"><datalist id="al-piso"></datalist><small id="al-pz"></small></div><div class="fzg">' + tile('f') + tile('r') + '</div><div class="fzg" style="margin-top:12px">' + tile('dom') + tile('csf') + '</div>' +
       '<div class="alf"><div class="rb-f"><label>Teléfono del cliente</label><input id="al-tel" inputmode="tel" placeholder="Ej. 81 1234 5678"></div><div class="rb-f"><label>Correo del cliente</label><input id="al-mail" type="email" placeholder="cliente@correo.com"></div></div>' +
       '<div class="rb-msg" id="al-msg"></div><div class="rb-act"><button type="button" class="rb-btn" id="al-go">' + PDFI + '<span>Generar hoja en PDF</span></button></div><div id="al-out"></div></div>';
-    bind();
+    bind(); auto = {tel: '', mail: ''};
+    api('apiAltaPiso', sess.token).then(l => { PISO = l || []; const dl = root.querySelector('#al-piso'); if (dl) dl.innerHTML = PISO.map(c => '<option value="' + esc(c.nombre) + '">').join(''); }).catch(() => {});
+    const nom = root.querySelector('#al-nom'), tel = root.querySelector('#al-tel'), mail = root.querySelector('#al-mail'), pz = root.querySelector('#al-pz');
+    nom.oninput = () => {
+      const k = KEY(nom.value), c = k && PISO.find(x => KEY(x.nombre) === k);
+      if (c) {
+        if (!tel.value.trim() || tel.value === auto.tel) { tel.value = auto.tel = c.telefono || ''; }
+        if (!mail.value.trim() || mail.value === auto.mail) { mail.value = auto.mail = (c.correo || '').toLowerCase(); }
+        pz.textContent = '✔ Cliente de piso: se tomó el teléfono y el correo con los que se registró.';
+      } else {
+        if (tel.value === auto.tel) tel.value = auto.tel = ''; if (mail.value === auto.mail) mail.value = auto.mail = '';
+        pz.textContent = '';
+      }
+    };
   }
   const live = () => root && document.body.contains(root) && root.querySelector('.alta');
   document.addEventListener('mouseover', e => { if (!live() || !e.target.closest) return; const t = e.target.closest('[data-al]'); hot = t ? t.dataset.al : (e.target.closest('.alta') ? '' : hot); });
@@ -4170,7 +4205,8 @@ const ALTA = (() => {
   document.addEventListener('click', async e => {
     const b = live() && e.target.closest && e.target.closest('#al-go'); if (!b) return;
     const m = root.querySelector('#al-msg'), say = (t, bad) => { m.textContent = t || ''; m.className = 'rb-msg' + (bad ? ' er' : ''); };
-    const tel = root.querySelector('#al-tel').value.trim(), mail = root.querySelector('#al-mail').value.trim().toLowerCase();
+    const tel = root.querySelector('#al-tel').value.trim(), mail = root.querySelector('#al-mail').value.trim().toLowerCase(), nombre = root.querySelector('#al-nom').value.trim().replace(/\s+/g, ' ').toUpperCase();
+    if (nombre.split(' ').length < 2) return say('Escribe el nombre completo del cliente.', 1);
     if (!S.f || !S.r) return say('Faltan las dos fotos de la INE (frente y reverso).', 1);
     if (!S.dom.length) return say('Falta el comprobante de domicilio (PDF o foto).', 1);
     if (!tel) return say('Escribe el teléfono del cliente.', 1);
@@ -4179,17 +4215,25 @@ const ALTA = (() => {
     try {
       await loadPdf(); const L = PDFLib, doc = await L.PDFDocument.create(), pg = doc.addPage([612, 792]), F = await doc.embedFont(L.StandardFonts.Helvetica), FB = await doc.embedFont(L.StandardFonts.HelveticaBold), ink = L.rgb(.06, .1, .18);
       const d = new Date(), P2 = n => String(n).padStart(2, '0'); pg.drawText('ALTA DE CLIENTE', {x: 56, y: 736, size: 20, font: FB, color: ink}); pg.drawText('GWM GONZALITOS · ' + P2(d.getDate()) + '/' + P2(d.getMonth() + 1) + '/' + d.getFullYear(), {x: 56, y: 718, size: 10, font: F, color: L.rgb(.4, .45, .52)});
-      let y = 690;
+      pg.drawText(nombre.slice(0, 60), {x: 56, y: 696, size: 13, font: FB, color: ink});
+      let y = 680;
       for (const k of ['f', 'r']) {
-        const im = S[k], e1 = await doc.embedJpg(im.bytes), s = Math.min(420 / im.w, 262 / im.h), w = im.w * s, h = im.h * s;
+        const im = S[k], e1 = await doc.embedJpg(im.bytes), s = Math.min(420 / im.w, 256 / im.h), w = im.w * s, h = im.h * s;
         pg.drawImage(e1, {x: (612 - w) / 2, y: y - h, width: w, height: h}); pg.drawRectangle({x: (612 - w) / 2, y: y - h, width: w, height: h, borderColor: L.rgb(.75, .78, .82), borderWidth: .6}); y -= h + 26;
       }
       pg.drawText('Teléfono:', {x: 56, y: Math.min(y - 14, 140), size: 14, font: FB, color: ink}); pg.drawText(tel, {x: 130, y: Math.min(y - 14, 140), size: 14, font: F, color: ink});
       if (mail) { pg.drawText('Correo:', {x: 56, y: Math.min(y - 38, 116), size: 14, font: FB, color: ink}); pg.drawText(mail, {x: 120, y: Math.min(y - 38, 116), size: 14, font: F, color: ink}); }
       const anexa = async o => { if (o.pdf) { const sp = await L.PDFDocument.load(o.pdf); (await doc.copyPages(sp, sp.getPageIndices())).forEach(p => doc.addPage(p)); } else { const p2 = doc.addPage([612, 792]), im = await doc.embedJpg(o.bytes), sc = Math.min(572 / o.w, 752 / o.h), w = o.w * sc, h = o.h * sc; p2.drawImage(im, {x: (612 - w) / 2, y: (792 - h) / 2, width: w, height: h}); } };
       for (const o of S.dom) await anexa(o); if (S.csf) await anexa(S.csf);
-      const bytes = await doc.save(), url = URL.createObjectURL(new Blob([bytes], {type: 'application/pdf'})), nm = 'ALTA CLIENTE ' + tel.replace(/\D/g, '') + '.pdf';
-      root.querySelector('#al-out').innerHTML = '<div class="rb-ready">✔ Hoja lista · <a class="rb-btn sm" href="' + url + '" target="_blank" rel="noopener">Abrir / imprimir</a> <a class="rb-btn sm alt" href="' + url + '" download="' + esc(nm) + '">Descargar</a></div>'; say('');
+      const bytes = await doc.save(), url = URL.createObjectURL(new Blob([bytes], {type: 'application/pdf'})), nm = 'ALTA CLIENTE ' + nombre + '.pdf';
+      root.querySelector('#al-out').innerHTML = '<div class="rb-ready">✔ Hoja lista · <a class="rb-btn sm" href="' + url + '" target="_blank" rel="noopener">Abrir / imprimir</a> <a class="rb-btn sm alt" href="' + url + '" download="' + esc(nm) + '">Descargar</a></div>'; say('Guardando para el Facturador…');
+      try {
+        const arch = [{name: 'INE_FRENTE.jpg', mime: 'image/jpeg', b64: u8b(S.f.bytes)}, {name: 'INE_REVERSO.jpg', mime: 'image/jpeg', b64: u8b(S.r.bytes)}];
+        S.dom.forEach((o, i) => arch.push(o.pdf ? {name: 'COMPROBANTE_' + (i + 1) + '.pdf', mime: 'application/pdf', b64: u8b(o.pdf)} : {name: 'COMPROBANTE_' + (i + 1) + '.jpg', mime: 'image/jpeg', b64: u8b(o.bytes)}));
+        if (S.csf) arch.push(S.csf.pdf ? {name: 'CSF.pdf', mime: 'application/pdf', b64: u8b(S.csf.pdf)} : {name: 'CSF.jpg', mime: 'image/jpeg', b64: u8b(S.csf.bytes)});
+        await api('apiAltaGuardar', sess.token, {nombre: nombre, telefono: tel, correo: mail}, arch);
+        say('✔ Guardada. Cuando factures a ' + nombre + ', sus documentos se conectan solos.');
+      } catch (e2) { say('La hoja está lista, pero no se pudo guardar para el Facturador: ' + (e2 && e2.message || e2), 1); }
     } catch (er) { say('No se pudo armar la hoja: ' + (er && er.message || er), 1); }
     b.disabled = false;
   });
