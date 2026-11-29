@@ -2343,7 +2343,7 @@ const FX = (() => {
   const campos = ['asesor', 'noCliente', 'qid', 'nombreCompleto', 'nombres', 'paterno', 'materno', 'telefono', 'correo', 'curp', 'rfc', 'ine', 'regimen', 'actividad', 'fechaConst', 'repCompleto', 'repNombres', 'repPaterno', 'repMaterno', 'repCurp', 'repRfc', 'calle', 'numero', 'colonia', 'ciudad', 'cp', 'inv', 'unidad', 'version', 'color', 'interior', 'anio', 'serie', 'precio', 'bono', 'bonoA'];
 
   function mount(el) {
-    el.innerHTML = '<div class="rb fx"><h2>Facturador</h2><p class="rb-sub">Captura al cliente y la unidad. Se genera el expediente completo en un solo PDF y se guarda en su carpeta de Drive.</p><div class="rb-seg fx-nav" id="fx-nav"></div><div id="fx-body"><p class="rb-sub">Cargando…</p></div></div>';
+    el.innerHTML = '<div class="rb fx"><h2>Facturador</h2><p class="rb-sub">Captura al cliente y la unidad. Se genera el expediente completo en un solo PDF y queda guardado en su folio.</p><div class="rb-seg fx-nav" id="fx-nav"></div><div id="fx-body"><p class="rb-sub">Cargando…</p></div></div>';
     const $$ = s => el.querySelector(s);
     Promise.all([api('apiFactBoot', sess.token), api('apiFactCatalogos', sess.token)]).then(r => { boot = r[0]; cats = r[1]; nav(); ir('form'); if (FX.go) { const g0 = FX.go; FX.go = null; if (g0.k === 'pl') { ir('pl'); cargarPl(g0.f); } else { cargar(g0.f); } } plantilla('pedido').catch(() => {}); plantilla('amdaPF').catch(() => {}); }).catch(e => { $$('#fx-body').innerHTML = '<div class="rb-msg er">' + esc(e.message) + '</div>'; });
     loadPdf().catch(() => {});
@@ -2578,7 +2578,7 @@ ${sec(5, `${fzHTML()}
     function estado() {
       const e = $$('#fx-estado'); if (!e) return;
       if (!cur) { e.innerHTML = ''; return; }
-      e.innerHTML = 'Editando <b>' + esc(cur.folio) + '</b> · <a href="' + esc(cur.url || '#') + '" target="_blank" rel="noopener">carpeta en Drive</a> <button type="button" class="rb-lnk" id="fx-nueva">Guardar como NUEVA factura (otra unidad)</button> <button type="button" class="rb-lnk" id="fx-pl">Hoja de Placas</button>';
+      e.innerHTML = 'Editando <b>' + esc(cur.folio) + '</b>' + (cur.url ? ' · <a href="' + esc(cur.url) + '" target="_blank" rel="noopener">carpeta</a>' : '') + ' <button type="button" class="rb-lnk" id="fx-nueva">Guardar como NUEVA factura (otra unidad)</button> <button type="button" class="rb-lnk" id="fx-pl">Hoja de Placas</button>';
       const pb = $$('#fx-pl'); if (pb) pb.onclick = () => { ir('pl'); cargarPl(cur.folio); };
       const n = $$('#fx-nueva'); if (n) n.onclick = () => { cur.folio = ''; cur.nueva = true; ['inv', 'unidad', 'version', 'color', 'interior', 'anio', 'serie', 'precio', 'bono', 'bonoA'].forEach(k => { const x = $$('#fx-' + k); if (x) x.value = ''; }); const fl = $$('#fx-invmsg'); if (fl) fl.textContent = ''; e.innerHTML = 'Nueva factura para este cliente: captura la unidad y genera.'; };
     }
@@ -2673,7 +2673,7 @@ ${sec(5, `${fzHTML()}
         const docs = [dA, dP]; if (dB) docs.push(dB); if (dI.getPageCount()) docs.push(dI);
         const pk = await eng.unir(docs), bytes = await pk.save();
         const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })), nombre = 'EXPEDIENTE ' + d.noCliente + ' ' + g.folio + '.pdf';
-        $$('#fx-out').innerHTML = '<div class="rb-ready">✔ Expediente listo' + (dB ? ' (con Bono)' : '') + ' · folio <b>' + esc(g.folio) + '</b> <a class="rb-btn sm" href="' + url + '" target="_blank" rel="noopener">Abrir / imprimir</a> <a class="rb-btn sm alt" href="' + url + '" download="' + esc(nombre) + '">Descargar</a> <span id="fx-sub" class="rb-sub">Guardando en Drive…</span></div>';
+        $$('#fx-out').innerHTML = '<div class="rb-ready">✔ Expediente listo' + (dB ? ' (con Bono)' : '') + ' · folio <b>' + esc(g.folio) + '</b> <a class="rb-btn sm" href="' + url + '" target="_blank" rel="noopener">Abrir / imprimir</a> <a class="rb-btn sm alt" href="' + url + '" download="' + esc(nombre) + '">Descargar</a> <span id="fx-sub" class="rb-sub">Guardando…</span></div>';
         estado(); ui.dirty = false; borrarDraft(); if (aviso) msg(aviso, 1);
         const subir = [['' + nombre, 'application/pdf', bytes]];
         if (ineF.nuevos && ineF.jpgs[0]) subir.push(['INE_FRENTE.jpg', 'image/jpeg', ineF.jpgs[0]]);
@@ -2687,8 +2687,8 @@ ${sec(5, `${fzHTML()}
         }
         if (FZ.csf) { try { const c = FZ.csf; let by; if (c.pdf) by = new Uint8Array(await c.file.arrayBuffer()); else { const o = await IMGP.cropJpeg(c.file, true, false); by = b64u8(await IMGP.pdfOf([o], 520, 700, 46, 0)); } subir.push(['CSF.pdf', 'application/pdf', by]); } catch (e) { toast('No se pudo preparar la constancia: ' + (e && e.message || e)); } }
         let k = 0; const st = $$('#fx-sub');
-        for (const s of subir) { k++; if (st) st.textContent = 'Guardando en Drive… ' + k + '/' + subir.length; await api('apiFactSubir', sess.token, g.folio, s[0], s[1], u8b64(s[2])); }
-        if (st) st.innerHTML = '✔ Guardado en <a href="' + esc(g.folderUrl) + '" target="_blank" rel="noopener">su carpeta de Drive</a>';
+        for (const s of subir) { k++; if (st) st.textContent = 'Guardando… ' + k + '/' + subir.length; await api('apiFactSubir', sess.token, g.folio, s[0], s[1], u8b64(s[2])); }
+        if (st) st.textContent = '✔ Guardado en su folio';
         const gf = await api('apiFactGet', sess.token, g.folio); cur.files = gf.files;
       } catch (e) { msg('No se pudo generar: ' + (e && e.message || e) + (cur && cur.folio ? ' (Los datos ya quedaron guardados con el folio ' + cur.folio + '; al reintentar se usa el mismo, no se duplica.)' : ''), 1); }
       finally { ocupado = false; const b = $$('#fx-gen'); if (b) { b.disabled = false; b.textContent = t0; } }
@@ -2778,11 +2778,11 @@ ${plSec(3, 'Domicilio y hoja de trámite de placas', '#16a34a', '#dcfce7', `<p c
         const li = lista && lista.find(x => x.folio === folio); if (li) li.noFactura = nf;
         const doc = await eng.placas(tp, { nombre: d.nombreCompleto, calle: p.calle, numero: p.numero, colonia: p.colonia, cp: p.cp, ciudad: p.ciudad, unidad: d.unidad, anio: d.anio, serie: d.serie, factura: nf, fechaFactura: p.fechaFactura, correo: (d.correo || '').toLowerCase(), fechaDoc: eng.hoyMx() });
         const bytes = await doc.save(), url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })), nombre = 'PLACAS ' + (pl.item.noCliente || '') + ' ' + folio + '.pdf';
-        $$('#pl-out').innerHTML = '<div class="rb-ready">✔ Hoja de trámite de placas lista · <b>' + esc(folio) + '</b> <a class="rb-btn sm" href="' + url + '" target="_blank" rel="noopener">Abrir / imprimir</a> <a class="rb-btn sm alt" href="' + url + '" download="' + esc(nombre) + '">Descargar</a> <span id="pl-sub" class="rb-sub">Guardando en Drive…</span></div>';
+        $$('#pl-out').innerHTML = '<div class="rb-ready">✔ Hoja de trámite de placas lista · <b>' + esc(folio) + '</b> <a class="rb-btn sm" href="' + url + '" target="_blank" rel="noopener">Abrir / imprimir</a> <a class="rb-btn sm alt" href="' + url + '" download="' + esc(nombre) + '">Descargar</a> <span id="pl-sub" class="rb-sub">Guardando…</span></div>';
         setTimeout(() => $$('#pl-out').scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
         ui.dirty = false;
-        try { await api('apiFactSubir', sess.token, folio, nombre, 'application/pdf', u8b64(bytes)); const st = $$('#pl-sub'); if (st) st.innerHTML = '✔ Guardada en su carpeta de Drive'; }
-        catch (e) { const st = $$('#pl-sub'); if (st) st.textContent = 'No se pudo guardar en Drive: ' + e.message; }
+        try { await api('apiFactSubir', sess.token, folio, nombre, 'application/pdf', u8b64(bytes)); const st = $$('#pl-sub'); if (st) st.innerHTML = '✔ Guardada en su folio'; }
+        catch (e) { const st = $$('#pl-sub'); if (st) st.textContent = 'No se pudo guardar: ' + e.message; }
       } catch (e) { pmsg('No se pudo generar: ' + (e && e.message || e), 1); }
       const b2 = $$('#pl-gen'); if (b2) { b2.disabled = false; b2.textContent = t0; }
     }
@@ -4251,6 +4251,18 @@ const BIT = (() => {
   function abrirForm(x) {
     edit = x || null; const f = el.querySelector('#bit-form'); f.innerHTML = formHTML(x); f.classList.add('on'); abierto = true;
     const i = f.querySelector('[data-bf="unidad"]'); if (i && !x) i.focus();
+    /* Quien tiene Facturador elige una de sus facturas pagadas y la solicitud se llena sola; los demás escriben a mano. */
+    if (!x && sess) api('apiBitFacturas', sess.token).then(l => {
+      if (!l || !l.length || !abierto || !f.querySelector('.bfg') || f.querySelector('[data-bfac]')) return;
+      const g = f.querySelector('.bfg'), lab = document.createElement('label'); lab.className = 'bfw';
+      lab.innerHTML = 'Llenar con una factura pagada<select data-bfac><option value="">Escribir a mano…</option>' + l.map((r, k) => '<option value="' + k + '">' + esc(r.cliente + ' · ' + [r.unidad, r.version].filter(Boolean).join(' ') + (r.serie ? ' · ' + r.serie : '')) + '</option>').join('') + '</select>';
+      g.insertBefore(lab, g.firstChild);
+      lab.querySelector('select').onchange = e => {
+        const r = l[+e.target.value], put = (k, v) => { const i = f.querySelector('[data-bf="' + k + '"]'); if (i) i.value = v || ''; };
+        if (!r) { ['unidad', 'color', 'serie', 'cliente'].forEach(k => put(k, '')); return; }
+        put('unidad', r.unidad); put('color', r.color); put('serie', r.serie); put('cliente', r.cliente);
+      };
+    }).catch(() => {});
   }
   function cerrarForm() { const f = el.querySelector('#bit-form'); f.classList.remove('on'); f.innerHTML = ''; edit = null; abierto = false; }
   async function guardar(t) {
