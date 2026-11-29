@@ -3214,12 +3214,14 @@ const IMGP = (() => {
     await loadPdf();
     const doc = await PDFLib.PDFDocument.create();
     for (const im of imgs) {
-      const pg = doc.addPage([612, 792]), e = await doc.embedJpg(im.bytes), s = Math.min(572 / im.w, 752 / im.h), w = im.w * s, h = im.h * s;
+      const m = im.doc ? 0 : 20, pg = doc.addPage([612, 792]), e = await doc.embedJpg(im.bytes), s = Math.min((612 - 2 * m) / im.w, (792 - 2 * m) / im.h), w = im.w * s, h = im.h * s;
       pg.drawImage(e, {x: (612 - w) / 2, y: (792 - h) / 2, width: w, height: h});
     }
     return await doc.saveAsBase64();
   }
-  return {cropJpeg, pdfOf, pagesPdf, inePdf};
+  /* hoja de papel: pantalla para ajustar esquinas y efecto de escaneo */
+  async function docJpeg(file) { if (window.DOC_SCAN) return await window.DOC_SCAN(file); return await cropJpeg(file, true); }
+  return {cropJpeg, pdfOf, pagesPdf, inePdf, docJpeg};
 })();
 
 const PV = (() => {
@@ -3368,7 +3370,7 @@ const PV = (() => {
     const it = cur(); if (!it) return; const key = it.folio + '|' + k, L = pages[key] || (pages[key] = []);
     for (const f of files) {
       if (String(f.type || '').indexOf('image') !== 0) { toast('Solo fotos (JPG o PNG) para armar el PDF.'); continue }
-      try { L.push(await cropJpeg(f, true)) } catch (e) { toast('No pude leer esa foto. Prueba con otra.') }
+      try { L.push(await IMGP.docJpeg(f)) } catch (e) { if (!/cancel/i.test(e && e.message || '')) toast('No pude leer esa foto. Prueba con otra.') }
       paint();
     }
     if (!L.length) delete pages[key]; paint();
@@ -3424,11 +3426,11 @@ const PV = (() => {
     try {
       if (kind === 'multi') { if (isPdf) return up(it, k, b64of(await rd(file))); if (!isImg) return flash(k, 'Sube el PDF o fotos de las hojas.'); return addPages(k, [file]) }
       if (kind === 'pdf') { if (!isPdf) return flash(k, 'Este documento debe ser un PDF.'); return up(it, k, b64of(await rd(file))) }
-      if (kind === 'img') { if (isPdf) return up(it, k, b64of(await rd(file))); if (!isImg) return flash(k, 'Sube una foto o un PDF.'); busy[k] = true; paint(); const im = await cropJpeg(file, true); const b = await pdfOf([im], 540, 700, 50, 0); busy[k] = false; return up(it, k, b) }
+      if (kind === 'img') { if (isPdf) return up(it, k, b64of(await rd(file))); if (!isImg) return flash(k, 'Sube una foto o un PDF.'); busy[k] = true; paint(); const im = await IMGP.docJpeg(file); const b = await pdfOf([im], 540, 700, 50, 0); busy[k] = false; return up(it, k, b) }
       if (!isImg) return flash(k, 'Sube la foto del ' + (side === 'f' ? 'frente' : 'reverso') + ' (JPG o PNG).');
       const key = it.folio + '|' + k, s = sides[key] || (sides[key] = {}); s[side] = await cropJpeg(file, true, true); paint();
       if (s.f && s.r) { busy[k] = true; paint(); const b = await pdfOf([s.f, s.r], 360, 230, 150, 60); busy[k] = false; await up(it, k, b) }
-    } catch (e) { busy[k] = false; paint(); toast(e.message || 'No se pudo procesar el archivo.') }
+    } catch (e) { busy[k] = false; paint(); if (!/cancel/i.test(e && e.message || '')) toast(e.message || 'No se pudo procesar el archivo.') }
   }
   function flash(k, m) { toast(m); const e = box && box.querySelector('[data-slot="' + k + '"]'); if (e) { e.classList.add('shake'); setTimeout(() => e.classList.remove('shake'), 500) } }
 

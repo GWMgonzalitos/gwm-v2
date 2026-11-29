@@ -1,7 +1,8 @@
 /* GWM Gonzalitos — Ajuste de INE antes de subirla.
  * Detecta sola la credencial (aunque el fondo tenga textura), marca sus 4 esquinas para corregirlas a mano,
  * permite girar la foto y endereza la INE (también si la foto se tomó en ángulo).
- * Uso: const img = await INE_EDIT(file)  →  {bytes, w, h, thumb}   (si se cancela, lanza "Se canceló.") */
+ * Uso: const img = await INE_EDIT(file)  →  {bytes, w, h, thumb}   (si se cancela, lanza "Se canceló.")
+ * Documentos: await DOC_SCAN(file) → igual, pero con la hoja a su tamaño y con efecto de escaneo. */
 (function () {
   const RATIO = 85.6 / 54;          // proporción real de la credencial
   const OUT = 1600;                 // ancho del resultado (px)
@@ -13,7 +14,7 @@
   /* ---------- detección automática ---------- */
   /* Devuelve 4 esquinas [x,y] en coordenadas de la imagen original, o null si no la encuentra. */
   const d2c = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
-  function detectar(bmp) {
+  function detectar(bmp, doc) {
     const sc = Math.min(1, 480 / Math.max(bmp.width, bmp.height)), w = Math.max(8, Math.round(bmp.width * sc)), h = Math.max(8, Math.round(bmp.height * sc));
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const x = c.getContext('2d', { willReadFrequently: true }); x.filter = 'blur(1.5px)'; x.drawImage(bmp, 0, 0, w, h);
@@ -59,6 +60,12 @@
     const pts = [];
     for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) { const p = y * w + i; if (lab[p] !== bestId) continue;
       if (i === 0 || i === w - 1 || y === 0 || y === h - 1 || lab[p - 1] !== bestId || lab[p + 1] !== bestId || lab[p - w] !== bestId || lab[p + w] !== bestId) pts.push(i, y); }
+    if (doc) {        // hoja: las 4 esquinas reales del contorno (la foto en ángulo deja un trapecio)
+      let tl, tr, br, bl, a1 = 1e9, a2 = -1e9, a3 = -1e9, a4 = -1e9;
+      for (let k = 0; k < pts.length; k += 2) { const x = pts[k], y = pts[k + 1];
+        if (x + y < a1) { a1 = x + y; tl = [x, y]; } if (x - y > a2) { a2 = x - y; tr = [x, y]; } if (x + y > a3) { a3 = x + y; br = [x, y]; } if (y - x > a4) { a4 = y - x; bl = [x, y]; } }
+      return [tl, tr, br, bl].map(p => [p[0] / sc, p[1] / sc]);
+    }
     let best = null;
     for (let a = -45; a < 45; a += .5) {
       const t = a * Math.PI / 180, co = Math.cos(t), si = Math.sin(t); let x1 = 1e9, x2 = -1e9, y1 = 1e9, y2 = -1e9;
@@ -88,10 +95,12 @@
     return b.map((v, i) => v / A[i][i]);
   }
   /* endereza: recorta las 4 esquinas de la imagen (ya girada) y devuelve un canvas */
-  function enderezar(src, q, ancho) {
+  function enderezar(src, q, ancho, libre) {
     q = ordenar(q);
     const L = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), wq = (L(q[0], q[1]) + L(q[3], q[2])) / 2, hq = (L(q[0], q[3]) + L(q[1], q[2])) / 2;
-    const horiz = wq >= hq, W = horiz ? ancho : Math.round(ancho / RATIO), H = horiz ? Math.round(ancho / RATIO) : ancho;
+    const horiz = wq >= hq;
+    let W = horiz ? ancho : Math.round(ancho / RATIO), H = horiz ? Math.round(ancho / RATIO) : ancho;
+    if (libre) { const k = ancho / Math.max(wq, hq, 1); W = Math.max(8, Math.round(wq * k)); H = Math.max(8, Math.round(hq * k)); }
     const sx = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, src.width, src.height), sd = sx.data, SW = src.width, SH = src.height;
     const out = document.createElement('canvas'); out.width = W; out.height = H; const ox = out.getContext('2d'), od = ox.createImageData(W, H), dd = od.data;
     const [a, b, c, d, e, f, g, hh] = homografia(W, H, q);
@@ -105,6 +114,34 @@
     ox.putImageData(od, 0, 0);
     return out;
   }
+  /* efecto de escaneo: papel blanco parejo (sin sombras ni tono de la luz) y texto bien negro */
+  function escanear(src) {
+    const W = src.width, H = src.height, f = Math.max(1, Math.round(Math.max(W, H) / 160)), sw = Math.max(4, Math.round(W / f)), sh = Math.max(4, Math.round(H / f));
+    // fondo: imagen chica, se "borra" el texto tomando lo más claro de cada vecindad y luego se suaviza
+    const c1 = document.createElement('canvas'); c1.width = sw; c1.height = sh; const x1 = c1.getContext('2d', { willReadFrequently: true }); x1.drawImage(src, 0, 0, sw, sh);
+    let a = x1.getImageData(0, 0, sw, sh); const r = 3;
+    for (let pase = 0; pase < 2; pase++) {
+      const o = new Uint8ClampedArray(a.data.length);
+      for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+        let m0 = 0, m1 = 0, m2 = 0;
+        for (let yy = Math.max(0, y - r); yy <= Math.min(sh - 1, y + r); yy++) for (let xx = Math.max(0, x - r); xx <= Math.min(sw - 1, x + r); xx++) { const k = (yy * sw + xx) * 4; if (a.data[k] > m0) m0 = a.data[k]; if (a.data[k + 1] > m1) m1 = a.data[k + 1]; if (a.data[k + 2] > m2) m2 = a.data[k + 2]; }
+        const k = (y * sw + x) * 4; o[k] = m0; o[k + 1] = m1; o[k + 2] = m2; o[k + 3] = 255;
+      }
+      a = new ImageData(o, sw, sh);
+    }
+    x1.putImageData(a, 0, 0);
+    const c2 = document.createElement('canvas'); c2.width = W; c2.height = H; const x2 = c2.getContext('2d', { willReadFrequently: true });
+    x2.filter = 'blur(' + Math.round(f * 2.5) + 'px)'; x2.imageSmoothingQuality = 'high'; x2.drawImage(c1, 0, 0, W, H); x2.filter = 'none';
+    const bg = x2.getImageData(0, 0, W, H).data, sd = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H), d = sd.data;
+    const LO = .18, HI = .9, LUT = new Uint8ClampedArray(1101);
+    for (let i = 0; i <= 1100; i++) { const t = Math.max(0, Math.min(1, (i / 1000 - LO) / (HI - LO))); LUT[i] = Math.round(255 * Math.pow(t, 1.35)); }
+    for (let k = 0; k < d.length; k += 4) {
+      for (let c = 0; c < 3; c++) { const n = Math.min(1100, Math.round(d[k + c] / Math.max(24, bg[k + c]) * 1000)); d[k + c] = LUT[n]; }
+    }
+    const out = document.createElement('canvas'); out.width = W; out.height = H; out.getContext('2d').putImageData(sd, 0, 0);
+    return out;
+  }
+
   /* imagen girada 90°·n (trabaja a máximo 2400 px) */
   function girada(bmp, n) {
     const sc = Math.min(1, 2400 / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * sc), h = Math.round(bmp.height * sc), rot = n % 2 === 1;
@@ -131,22 +168,27 @@
   .inex button{width:54px;height:54px;border-radius:50%;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:#1e2229;color:#e8eaee;transition:transform .12s}
   .inex button:active{transform:scale(.93)}
   .inex button.ok{width:64px;height:64px;background:#c8102e;color:#fff}
-  .inex button[disabled]{opacity:.5}`;
+  .inex button[disabled]{opacity:.5}
+  .inex button.on{background:#e8eaee;color:#0b0f17}
+  .inex.doc .prev canvas{height:120px}
+  .inex.doc .lienzo canvas,.inex.doc .lienzo{max-height:52vh}`;
   const ico = {
     izq: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
     der: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
     auto: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/></svg>',
     ok: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-    x: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+    x: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    scan: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M4 13h16"/></svg>'
   };
 
-  async function INE_EDIT(file) {
+  async function INE_EDIT(file, opc) {
+    const DOC = !!(opc && opc.doc);
     const bmp = await bitmap(file);
-    const det = detectar(bmp);                         // esquinas en la imagen original
+    const det = detectar(bmp, DOC);                         // esquinas en la imagen original
     if (!document.getElementById('inex-css')) { const s = document.createElement('style'); s.id = 'inex-css'; s.textContent = CSS; document.head.appendChild(s); }
 
     return new Promise((ok, no) => {
-      let n = 0, g = girada(bmp, 0), q;                 // q = esquinas en la imagen girada
+      let n = 0, g = girada(bmp, 0), q, conScan = DOC;                 // q = esquinas en la imagen girada
       const inicial = () => {
         if (det) return det.map(p => aGirada(p, bmp, n, g.sc));
         const W = g.c.width, H = g.c.height, mx = W * .1, my = H * .1;
@@ -154,8 +196,8 @@
       };
       q = inicial();
 
-      const el = document.createElement('div'); el.className = 'inex';
-      el.innerHTML = `<h3>Ajusta la INE</h3><p>Arrastra las esquinas rojas a las orillas de la credencial y gírala si quedó de cabeza.</p>
+      const el = document.createElement('div'); el.className = 'inex' + (DOC ? ' doc' : '');
+      el.innerHTML = `<h3>${DOC ? 'Ajusta la hoja' : 'Ajusta la INE'}</h3><p>${DOC ? 'Arrastra las esquinas rojas a las orillas del documento y gíralo si quedó de cabeza.' : 'Arrastra las esquinas rojas a las orillas de la credencial y gírala si quedó de cabeza.'}</p>
         <div class="lienzo"><canvas></canvas></div>
         <div class="prev"><canvas></canvas></div>
         <div class="bar">
@@ -163,7 +205,8 @@
           <button type="button" data-a="izq" title="Girar a la izquierda">${ico.izq}</button>
           <button type="button" class="ok" data-a="ok" title="Listo">${ico.ok}</button>
           <button type="button" data-a="der" title="Girar a la derecha">${ico.der}</button>
-          <button type="button" data-a="auto" title="Volver a detectar">${ico.auto}</button>
+          <button type="button" data-a="auto" title="Volver a detectar">${ico.auto}</button>${DOC ? `
+          <button type="button" data-a="scan" title="Efecto de escaneo (prender / apagar)" class="${conScan ? 'on' : ''}">${ico.scan}</button>` : ''}
         </div>`;
       document.body.appendChild(el);
       const cv = el.querySelector('.lienzo canvas'), pv = el.querySelector('.prev canvas'), cx = cv.getContext('2d');
@@ -182,7 +225,7 @@
         s.forEach(p => { cx.beginPath(); cx.arc(p[0], p[1], 11, 0, 7); cx.fillStyle = 'rgba(255,45,75,.25)'; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = '#ff2d4b'; cx.stroke(); cx.beginPath(); cx.arc(p[0], p[1], 3.5, 0, 7); cx.fillStyle = '#fff'; cx.fill(); });
       }
       function vista() {           // vista previa del resultado (ligera)
-        const r = enderezar(g.c, q, 420); pv.width = r.width; pv.height = r.height; pv.getContext('2d').drawImage(r, 0, 0);
+        let r = enderezar(g.c, q, DOC ? 360 : 420, DOC); if (conScan) r = escanear(r); pv.width = r.width; pv.height = r.height; pv.getContext('2d').drawImage(r, 0, 0);
       }
       const prevLuego = () => { clearTimeout(tPrev); tPrev = setTimeout(vista, 60); };
       pintar(); vista();
@@ -213,13 +256,14 @@
         else if (a === 'izq') girar(-1);
         else if (a === 'der') girar(1);
         else if (a === 'auto') { q = inicial(); pintar(); vista(); }
+        else if (a === 'scan') { conScan = !conScan; b.classList.toggle('on', conScan); vista(); }
         else if (a === 'ok') {
           b.disabled = true;
           try {
-            const r = enderezar(g.c, q, OUT);
+            let r = enderezar(g.c, q, DOC ? 2000 : OUT, DOC); if (conScan) r = escanear(r);
             const blob = await new Promise(res => r.toBlob(res, 'image/jpeg', .92));
             cerrar();
-            ok({ bytes: new Uint8Array(await blob.arrayBuffer()), w: r.width, h: r.height, thumb: URL.createObjectURL(blob) });
+            ok({ bytes: new Uint8Array(await blob.arrayBuffer()), w: r.width, h: r.height, thumb: URL.createObjectURL(blob), doc: DOC });
           } catch (x) { b.disabled = false; alert('No se pudo procesar la foto.'); }
         }
       });
@@ -227,5 +271,6 @@
   }
 
   window.INE_EDIT = INE_EDIT;
+  window.DOC_SCAN = file => INE_EDIT(file, { doc: true });
   window.INE_DETECT = detectar;   // para pruebas
 })();
