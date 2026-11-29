@@ -473,6 +473,9 @@
     /* ---------- bitácora: facturas pagadas para llenar la solicitud ---------- */
     apiBitFacturas: () => rpc('api_bit_facturas'),
     /* Alta de cliente: se guarda con sus documentos y el Facturador la reusa por nombre */
+    /* Contratos por banco (F&I) */
+    apiContratos: (t, banco, mes) => rpc('api_contratos', { p_banco: banco || '', p_mes: mes || '' }),
+    apiContratosMeta: (t, banco, mes, n) => rpc('api_contratos_meta', { p_banco: banco || '', p_mes: mes, p_meta: n }),
     apiAltaPiso: () => rpc('api_alta_piso'),
     apiAltaBuscar: (t, nombre) => rpc('api_alta_buscar', { p_nombre: String(nombre || '') }),
     async apiAltaGuardar(t, d, archivos) {
