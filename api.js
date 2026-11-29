@@ -473,6 +473,11 @@
     /* ---------- bitácora: facturas pagadas para llenar la solicitud ---------- */
     apiBitFacturas: () => rpc('api_bit_facturas'),
     /* Alta de cliente: se guarda con sus documentos y el Facturador la reusa por nombre */
+    /* Usuarios (gerente) */
+    apiUsrLista: () => rpc('api_usr_lista'),
+    apiUsrAlta: (t, u, c, r, a) => rpc('api_usr_alta', { p_usuario: u, p_clave: c, p_rol: r, p_asesor: a || '' }),
+    apiUsrEditar: (t, u, r, a, act) => rpc('api_usr_editar', { p_usuario: u, p_rol: r, p_asesor: a || '', p_activo: !!act }),
+    apiUsrClave: (t, u, c) => rpc('api_usr_clave', { p_usuario: u, p_clave: c }),
     /* Contratos por banco (F&I) */
     apiContratos: (t, banco, mes) => rpc('api_contratos', { p_banco: banco || '', p_mes: mes || '' }),
     apiContratosMeta: (t, banco, mes, n) => rpc('api_contratos_meta', { p_banco: banco || '', p_mes: mes, p_meta: n }),

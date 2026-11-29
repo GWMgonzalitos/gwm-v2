@@ -720,6 +720,13 @@ input[type=date]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http:%2F
 .btn.sm:has(svg){display:inline-flex;align-items:center;gap:8px}
 @media(min-width:821px){.brh,.bre,.brs{grid-template-columns:104px 56px 84px minmax(80px,1fr) minmax(56px,.6fr) minmax(104px,1.1fr) minmax(90px,1fr) minmax(76px,.7fr) minmax(90px,1.3fr) 84px!important;gap:8px!important}.bc[data-l="Entrega"]{white-space:nowrap}}
 .fzg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.us-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.us-h h4{margin:0}.us-ic{border:0;background:#f1f4f8;color:#0f1b2d;width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}.us-ic.ok{background:#0f1b2d;color:#fff}.us-ic.big{width:40px;height:40px;border-radius:12px}
+.us-new{display:grid;grid-template-columns:1.2fr 1.2fr 1fr 1.2fr auto;gap:8px;align-items:center;background:#f6f8fb;border-radius:12px;padding:10px;margin:8px 0}
+.us-q{margin:10px 0}.us-l{display:flex;flex-direction:column;gap:6px}.us-r{display:grid;grid-template-columns:36px minmax(120px,1.3fr) 1fr 1.2fr 250px;gap:10px;align-items:center;border:1px solid #e6ebf2;border-radius:12px;padding:8px 12px;background:#fff}
+.us-r.off{background:#f8fafc;opacity:.6}.us-av{width:34px;height:34px;border-radius:50%;background:#0f1b2d;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}.us-r.off .us-av{background:#94a3b8}
+.us-n b{display:block}.us-n small{color:#94a3b8;font-size:11.5px}.us-r select{width:100%}.us-r select.falta{border-color:#f59e0b;background:#fffbeb}.us-a,.us-k{display:flex;gap:6px;align-items:center;justify-content:flex-end}.us-k input{width:150px}
+.us-sw{position:relative;width:42px;height:24px;cursor:pointer;flex:none}.us-sw input{opacity:0;width:0;height:0;position:absolute}.us-sw i{position:absolute;inset:0;background:#cbd5e1;border-radius:20px;transition:.2s}.us-sw i:after{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}.us-sw input:checked+i{background:#16a34a}.us-sw input:checked+i:after{left:21px}.us-sw input:disabled+i{opacity:.5}
+@media (max-width:760px){.us-new{grid-template-columns:1fr 1fr}.us-r{grid-template-columns:36px 1fr auto}.us-r select{grid-column:2/-1}}
 .dkcas.an>*{animation:dkcas .32s ease both}.dkcas.an>*:nth-child(2){animation-delay:.03s}.dkcas.an>*:nth-child(3){animation-delay:.06s}.dkcas.an>*:nth-child(4){animation-delay:.09s}.dkcas.an>*:nth-child(5){animation-delay:.12s}.dkcas.an>*:nth-child(6){animation-delay:.15s}.dkcas.an>*:nth-child(7){animation-delay:.18s}.dkcas.an>*:nth-child(n+8){animation-delay:.21s}
 @keyframes dkcas{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 #contapp{display:grid;gap:16px}.ct-box{border:1px solid #e6ebf2;border-radius:16px;padding:18px 20px;background:#fff}
@@ -1105,7 +1112,7 @@ let EQS={};
 const eqDe=a=>{const m=cfg.equipos&&cfg.equipos[a],p=/^EQ(\d)\s/i.exec(a);return +m||(p?+p[1]:1)};
 const eqNm=a=>String(a).replace(/^EQ\d\s+/i,'');
 function eqHTML(){return [1,2].map(n=>`<div class="eqc"><h5>Equipo ${n}</h5>${(cfg.asesores||[]).filter(a=>(EQS[a]||1)===n).map(a=>`<button type="button" class="eqb" data-act="eqmv" data-v="${esc(a)}" title="Pasar al equipo ${n===1?2:1}" aria-label="Pasar ${esc(eqNm(a))} al equipo ${n===1?2:1}"><span>${esc(eqNm(a))}</span><i>${n===1?'→':'←'}</i></button>`).join('')||'<p class="mut">Sin asesores</p>'}</div>`).join('')}
-function cfgHTML(){EQS={};(cfg.asesores||[]).forEach(a=>{EQS[a]=eqDe(a)});const L=a=>esc(a.join('\n')),R=cfg.recibo||{},rv=k=>R[k]||({validacion:'BRISA YAÑEZ',jefeCreditos:'SALMA HUERTA',gerenteAdmin:'JUAN DUEÑEZ'})[k],rb=b=>(R.bancos||{})[b]||({BANORTE:'****4520',BBVA:'****5616'})[b];return `<p class="sub">Edita las listas del sistema. Los usuarios y contraseñas se administran desde la hoja USUARIOS (columna G) o desde Apps Script.</p>
+function cfgHTML(){EQS={};(cfg.asesores||[]).forEach(a=>{EQS[a]=eqDe(a)});const L=a=>esc(a.join('\n')),R=cfg.recibo||{},rv=k=>R[k]||({validacion:'BRISA YAÑEZ',jefeCreditos:'SALMA HUERTA',gerenteAdmin:'JUAN DUEÑEZ'})[k],rb=b=>(R.bancos||{})[b]||({BANORTE:'****4520',BBVA:'****5616'})[b];return `<div class="cfgsec" id="usrbox"></div>
 <div class="cfgsec"><h4>Listas</h4><div class="cfgg"><label>Asesores<textarea class="cfg" id="c1">${L(cfg.asesores)}</textarea></label><label>Unidades<textarea class="cfg" id="c2">${L(cfg.unidades)}</textarea></label><label>Medios de contacto<textarea class="cfg" id="c3">${L(cfg.medios)}</textarea></label><label>Liners<textarea class="cfg" id="c4" placeholder="Un nombre por renglón">${L(cfg.liners)}</textarea><small class="mut">Quienes pasan clientes a los asesores. No son vendedores.</small></label></div></div>
 <div class="cfgsec"><h4>Equipos</h4><p class="sub">Toca un asesor para pasarlo al otro equipo. Así se arman las tablas de citas y visitas. Si agregas o quitas asesores en la lista de arriba, guarda primero y luego acomódalos aquí.</p><div class="eqg" id="eqbox">${eqHTML()}</div></div>
 <div class="cfgsec"><h4>Aplicación de recibo</h4><p class="sub">Nombres de las firmas del PDF y cuenta de cada banco. Vacío = se usa el que ya tenía.</p>
@@ -1128,7 +1135,7 @@ ${tab==='cfg'&&G?cfgHTML():SEC.includes(tab)?'<div id="sec"></div>':`<div class=
 function render(){const a=$('#app');document.body.classList.toggle('vdk',!!(sess&&view==='int'));document.body.classList.toggle('inhome',view==='form'||view==='login');a.innerHTML=view==='form'||view==='login'?formHTML():view==='asis'?asisHTML():view==='rolv'?rolvHTML():view==='plv'?plvHTML():view==='bitv'?bitvHTML():view==='cpw'?cpwHTML():intHTML();
  if(view==='form'||view==='login'){fillForm();try{if(!sess&&window.PasswordCredential&&navigator.credentials&&navigator.credentials.get)navigator.credentials.get({password:true,mediation:'silent'}).then(c=>{const u=$('#lu'),p=$('#lp');if(c&&c.password&&u&&p&&!u.value){u.value=c.id;p.value=c.password}}).catch(()=>{})}catch(e){}}if(view==='plv')PL.mount($('#plapp'));if(view==='bitv')BIT.mount($('#bitapp'));if(view==='int')afterInt();tabFocus()}
 function tabFocus(){try{const t=document.querySelector('.tabs');const o=t&&t.querySelector('.on');if(o&&t.scrollWidth>t.clientWidth){t.scrollLeft=o.offsetLeft-(t.clientWidth-o.offsetWidth)/2}}catch(e){}}
-function afterInt(){if(tab==='home'){HOME.after();if(typeof PV!=='undefined'&&sess.pv&&sess.r==='V')PV.badge();return}if(typeof PV!=='undefined'&&sess&&view==='int')PV.badge();if(SEC.includes(tab))renderSec();else if(tab!=='cfg')renderData(true)}
+function afterInt(){if(tab==='home'){HOME.after();if(typeof PV!=='undefined'&&sess.pv&&sess.r==='V')PV.badge();return}if(typeof PV!=='undefined'&&sess&&view==='int')PV.badge();if(SEC.includes(tab))renderSec();else if(tab!=='cfg')renderData(true);else if(typeof USR!=='undefined')USR.mount($('#usrbox'))}
 const mode=()=>sess.r==='V'||(sess.r==='G'&&tab==='asesor')?'asesor':'datos';
 const TOPT=[['','Toda temperatura']].concat(TEMPS.map(t=>[t,t]),[['-','Sin temperatura']]);
 function ddRender(tc,total){const m=$('#ddm');if(!m)return;const n=v=>v===''?total:(tc[v]||0);
@@ -3692,6 +3699,77 @@ const KPI = (() => {
   return {mount};
 })();
 
+/* ===== Usuarios (gerente, en Configuración) ===== */
+const USR = (() => {
+  let box = null, L = null, yo = '', q = '', nuevo = false, llave = '', ver = '';
+  const ROL = [['V', 'Asesor'], ['N', 'Liner'], ['G', 'Gerente'], ['R', 'Recepción'], ['F', 'F&I'], ['A', 'Administración'], ['P', 'Previas'], ['L', 'Redes']];
+  const rolN = r => (ROL.find(x => x[0] === r) || [r, r])[1];
+  const SVI = d => '<svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+  const I = {mas: SVI('<path d="M10 4v12M4 10h12"/>'), key: SVI('<circle cx="7" cy="12" r="3"/><path d="M9.2 9.8 16 3M13.5 5.5l2 2"/>'), ok: SVI('<path d="M4 10.5l4 4 8-9"/>'), x: SVI('<path d="M5 5l10 10M15 5 5 15"/>'), ojo: SVI('<path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.3"/>')};
+  const nombres = () => Array.from(new Set((cfg.asesores || []).concat(cfg.liners || [])));
+  const optRol = r => ROL.map(o => '<option value="' + o[0] + '"' + (o[0] === r ? ' selected' : '') + '>' + o[1] + '</option>').join('');
+  const optAs = (a, rol) => '<option value="">' + (rol === 'V' || rol === 'N' ? 'Elige su nombre…' : '—') + '</option>' + nombres().concat(a && !nombres().includes(a) ? [a] : []).map(n => '<option' + (n === a ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
+  function fila(u) {
+    const yoMismo = u.usuario === yo, falta = (u.rol === 'V' || u.rol === 'N') && !u.asesor;
+    return '<div class="us-r' + (u.activo ? '' : ' off') + '" data-u="' + esc(u.usuario) + '"><span class="us-av">' + esc(u.usuario.charAt(0).toUpperCase()) + '</span>'
+      + '<div class="us-n"><b>' + esc(u.usuario) + '</b><small>' + (u.ultimo ? 'Entró ' + esc(u.ultimo) : 'Todavía no entra') + '</small></div>'
+      + '<select data-us="rol"' + (yoMismo ? ' disabled' : '') + '>' + optRol(u.rol) + '</select>'
+      + '<select data-us="as" class="' + (falta ? 'falta' : '') + '">' + optAs(u.asesor, u.rol) + '</select>'
+      + (llave === u.usuario ? '<div class="us-k"><input data-us="nc" type="' + (ver ? 'text' : 'password') + '" placeholder="Nueva contraseña" autocomplete="new-password"><button type="button" class="us-ic" data-us="ver" title="Ver" aria-label="Ver contraseña">' + I.ojo + '</button><button type="button" class="us-ic ok" data-us="kok" title="Guardar" aria-label="Guardar contraseña">' + I.ok + '</button><button type="button" class="us-ic" data-us="kno" title="Cancelar" aria-label="Cancelar">' + I.x + '</button></div>'
+        : '<div class="us-a"><button type="button" class="us-ic" data-us="key" title="Cambiar contraseña" aria-label="Cambiar contraseña">' + I.key + '</button><label class="us-sw" title="' + (u.activo ? 'Activo: puede entrar' : 'Dado de baja: no puede entrar') + '"><input type="checkbox" data-us="act"' + (u.activo ? ' checked' : '') + (yoMismo ? ' disabled' : '') + '><i></i></label></div>')
+      + '</div>';
+  }
+  function paint() {
+    if (!box) return;
+    if (!L) { box.innerHTML = '<h4>Usuarios</h4><p class="mut">Cargando…</p>'; return }
+    const t = q.toLowerCase(), vis = L.filter(u => !t || (u.usuario + ' ' + u.asesor + ' ' + rolN(u.rol)).toLowerCase().includes(t));
+    const act = L.filter(u => u.activo).length;
+    box.innerHTML = '<div class="us-h"><div><h4>Usuarios</h4><p class="sub">' + act + ' activos. Cambia el rol o el nombre y se guarda solo. Con la llave cambias la contraseña; con el interruptor das de baja.</p></div><button type="button" class="us-ic ok big" data-us="nuevo" title="Nuevo usuario" aria-label="Nuevo usuario">' + (nuevo ? I.x : I.mas) + '</button></div>'
+      + (nuevo ? '<div class="us-new"><input data-us="nu" placeholder="Usuario (sin espacios)" autocapitalize="none" autocomplete="off"><input data-us="np" type="text" placeholder="Contraseña (6 o más)" autocomplete="new-password"><select data-us="nr">' + optRol('V') + '</select><select data-us="na">' + optAs('', 'V') + '</select><button type="button" class="us-ic ok" data-us="crear" title="Crear" aria-label="Crear usuario">' + I.ok + '</button></div>' : '')
+      + '<label class="ct-q us-q">' + IC.search + '<input data-us="q" placeholder="Buscar usuario, nombre o rol" value="' + esc(q) + '"></label>'
+      + '<div class="us-l">' + (vis.map(fila).join('') || '<p class="mut">Sin resultados.</p>') + '</div>';
+  }
+  async function load() { try { const r = await api('apiUsrLista', sess.token); L = r.usuarios; yo = r.yo } catch (e) { toast(e.message) } paint() }
+  async function guardar(row) {
+    const u = L.find(x => x.usuario === row.dataset.u); if (!u) return;
+    const rol = row.querySelector('[data-us=rol]').value, as = row.querySelector('[data-us=as]').value, a = row.querySelector('[data-us=act]'), act = a ? a.checked : u.activo;
+    const antes = Object.assign({}, u);
+    try { await api('apiUsrEditar', sess.token, u.usuario, rol, as, act); Object.assign(u, {rol: rol, asesor: as, activo: act}); toast(act !== antes.activo ? (act ? u.usuario + ' puede volver a entrar' : u.usuario + ' quedó dado de baja') : 'Guardado') }
+    catch (e) { Object.assign(u, antes); toast(e.message) }
+    paint();
+  }
+  function mount(el) {
+    if (!el) return; box = el; nuevo = false; llave = ''; paint(); load();
+    if (el.dataset.us) return; el.dataset.us = 1;
+    el.addEventListener('click', async e => {
+      const b = e.target.closest('button[data-us]'); if (!b) return; const a = b.dataset.us, row = b.closest('[data-u]');
+      if (a === 'nuevo') { nuevo = !nuevo; paint(); const i = box.querySelector('[data-us=nu]'); if (i) i.focus() }
+      else if (a === 'key') { llave = row.dataset.u; ver = ''; paint(); const i = box.querySelector('[data-us=nc]'); if (i) i.focus() }
+      else if (a === 'kno') { llave = ''; paint() }
+      else if (a === 'ver') { ver = ver ? '' : 1; const i = box.querySelector('[data-us=nc]'); i.type = ver ? 'text' : 'password' }
+      else if (a === 'kok') {
+        const c = box.querySelector('[data-us=nc]').value; if (c.length < 6) return toast('La contraseña debe tener al menos 6 caracteres.');
+        try { await api('apiUsrClave', sess.token, llave, c); toast('Contraseña de ' + llave + ' cambiada'); llave = ''; paint() } catch (er) { toast(er.message) }
+      }
+      else if (a === 'crear') {
+        const g = k => box.querySelector('[data-us=' + k + ']').value.trim(), u = g('nu').toLowerCase(), c = g('np'), r = g('nr'), n = g('na');
+        if (!/^[a-z0-9._-]+$/.test(u)) return toast('El usuario va sin espacios ni acentos.');
+        if (c.length < 6) return toast('La contraseña debe tener al menos 6 caracteres.');
+        if ((r === 'V' || r === 'N') && !n) return toast('Elige su nombre de la lista para ligar sus clientes.');
+        b.disabled = true;
+        try { await api('apiUsrAlta', sess.token, u, c, r, n); toast('Usuario ' + u + ' creado'); nuevo = false; await load() } catch (er) { b.disabled = false; toast(er.message) }
+      }
+    });
+    el.addEventListener('change', e => {
+      const a = e.target.dataset && e.target.dataset.us, row = e.target.closest('[data-u]');
+      if (row && (a === 'rol' || a === 'as' || a === 'act')) guardar(row);
+      if (a === 'nr') { const s2 = box.querySelector('[data-us=na]'); s2.innerHTML = optAs(s2.value, e.target.value) }
+    });
+    el.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.us === 'q') { q = e.target.value; const pos = e.target.selectionStart; paint(); const i = box.querySelector('[data-us=q]'); i.focus(); i.setSelectionRange(pos, pos) } });
+    el.addEventListener('keydown', e => { const a = e.target.dataset && e.target.dataset.us; if (e.key === 'Enter' && a === 'nc') box.querySelector('[data-us=kok]').click(); if (e.key === 'Enter' && (a === 'nu' || a === 'np')) box.querySelector('[data-us=crear]').click() });
+  }
+  return {mount};
+})();
 /* ===== Contratos por banco (F&I): meta del mes + clientes aprobados ===== */
 const CONT = (() => {
   let box = null, D = null, mes = '', banco = '', fa = '', fe = '', q = '', ff = '', editM = false, cargando = false;
