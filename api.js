@@ -33,7 +33,8 @@
   const mimeDe = n => /\.pdf$/i.test(n) ? 'application/pdf' : /\.png$/i.test(n) ? 'image/png' : /\.webp$/i.test(n) ? 'image/webp' : 'image/jpeg';
   const b64De = blob => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = mal; r.readAsDataURL(blob); });
   const blobDe = (b64, mime) => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Blob([u], { type: mime }); };
-  const limpiaNom = n => String(n || 'archivo').replace(/[\\/:*?"<>|#%{}^~\[\]`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100) || 'archivo';
+  /* Supabase no acepta acentos ni Ñ en el nombre del archivo: García → Garcia, Treviño → Trevino */
+  const limpiaNom = n => String(n || 'archivo').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7E]/g, '').replace(/[\\/:*?"<>|#%{}^~\[\]`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100) || 'archivo';
   async function listar(id) {
     const { data, error } = await EXP().list(String(id), { limit: 200, sortBy: { column: 'created_at', order: 'asc' } });
     if (error) throw new Error('No se pudieron leer los documentos.');
