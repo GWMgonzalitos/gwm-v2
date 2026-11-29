@@ -2841,6 +2841,7 @@ ${ab.length ? tarjetas : '<p class="mut" style="padding:6px 2px">Todavía no hay
         };
       };
       api('apiFactPlantillasEstado', sess.token).then(pinta).catch(er => { $$('#pl-msg').textContent = er.message; $$('#pl-msg').className = 'rb-msg er'; });
+      { const mpSync = () => { const ss = [...$$('#mp-lista').querySelectorAll('select[data-map]')], todos = boot.asesores || []; ss.forEach(x => { const mio = x.value, otros = new Set(ss.filter(y => y !== x).map(y => y.value).filter(Boolean)); x.innerHTML = '<option value="">Sin vincular</option>' + todos.filter(n => n === mio || !otros.has(n)).map(n => '<option' + (n === mio ? ' selected' : '') + '>' + esc(n) + '</option>').join(''); x.value = mio; }); }; mpSync(); $$('#mp-lista').addEventListener('change', mpSync); }
       $$('#mp-go').onclick = async () => { const m = $$('#mp-msg'), mp = {}; $$('#mp-lista').querySelectorAll('select[data-map]').forEach(x => { mp[x.dataset.map] = x.value; }); try { boot.mapa = await api('apiFactMapa', sess.token, mp); m.textContent = '✔ Guardado.'; m.className = 'rb-msg'; } catch (e) { m.textContent = e.message; m.className = 'rb-msg er'; } };
       $$('#st-go').onclick = async () => { const m = $$('#st-msg'); try { boot.asesores = await api('apiFactAsesores', sess.token, $$('#st-as').value.split('\n').map(s => s.trim()).filter(Boolean)); m.textContent = '✔ Guardado.'; m.className = 'rb-msg'; } catch (e) { m.textContent = e.message; m.className = 'rb-msg er'; } };
     }
