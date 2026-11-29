@@ -952,7 +952,7 @@ const IC={plate:SV('<rect x="2" y="5" width="16" height="10" rx="2"/><path d="M5
 IC.alta=SV('<circle cx="8" cy="7" r="3"/><path d="M2.5 16c.5-3 2.7-4.5 5.5-4.5S13 13 13.5 16M15 6v5M12.5 8.5h5"/>');
 IC.facs=SV('<path d="M5 2.5h7l4 4v11H5zM12 2.5v4h4M8 11h5M8 14h5"/>');
 IC.pv=SV('<path d="M10 2.5l6.5 3.5v8L10 17.5 3.5 14V6z"/><path d="M3.5 6L10 9.5 16.5 6M10 9.5v8"/>');
-IC.gear=SV('<circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/>');
+IC.gear=SV('<path d="M16.24 8.56 L18.52 8.80 L18.52 11.20 L16.24 11.44 L15.43 13.39 L16.87 15.18 L15.18 16.87 L13.39 15.43 L11.44 16.24 L11.20 18.52 L8.80 18.52 L8.56 16.24 L6.61 15.43 L4.82 16.87 L3.13 15.18 L4.57 13.39 L3.76 11.44 L1.48 11.20 L1.48 8.80 L3.76 8.56 L4.57 6.61 L3.13 4.82 L4.82 3.13 L6.61 4.57 L8.56 3.76 L8.80 1.48 L11.20 1.48 L11.44 3.76 L13.39 4.57 L15.18 3.13 L16.87 4.82 L15.43 6.61Z"/><circle cx="10" cy="10" r="2.7"/>');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=n=>String(n).padStart(2,'0');
 const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate())};
@@ -3083,7 +3083,14 @@ const PL = (() => {
     const b = el.querySelector('#pl-body'); if (!b) return;
     el.querySelectorAll('.plseg [data-pl="vista"]').forEach(x => x.classList.toggle('on', x.dataset.v === vista));
     if (vista === 'tab') { b.innerHTML = '<div id="pl-grid"></div>'; sig = {}; gsig = ''; if (S) pinta(true); }
+    else if (vista === 'cfg') verCfg();
     else verHist();
+  }
+  function verCfg() {
+    const b = el.querySelector('#pl-body'); if (!b) return;
+    b.innerHTML = '<div class="plcfg on"><div class="g2"><label>Placas (una por renglón)<textarea class="cfg" id="pl-cp" rows="8"></textarea></label><label>Unidades de la lista (una por renglón)<textarea class="cfg" id="pl-cu" rows="8"></textarea></label></div><button type="button" class="btn sm" data-pl="cfgsave">Guardar</button></div>';
+    const llena = r => { const a = el.querySelector('#pl-cp'), u = el.querySelector('#pl-cu'); if (a) a.value = r.placas.map(p => p.p).join('\n'); if (u) u.value = r.unidades.join('\n'); };
+    if (S && S.unidades) llena(S); else api('apiPlacasEstado').then(llena).catch(() => {});
   }
   async function verHist() {
     const b = el.querySelector('#pl-body'); b.innerHTML = '<p class="rb-sub">Cargando el historial…</p>';
@@ -3108,8 +3115,7 @@ const PL = (() => {
   function mount(box) {
     el = box; S = null; drafts = {}; vista = 'tab'; hist = null; sig = {}; gsig = ''; hf = {mes: '', dia: '', placa: '', mot: '', q: '', pend: false};
     const st = staff();
-    el.innerHTML = '<div class="plwrap"><div class="plbar"><div><h2>Prueba de manejo</h2><p class="rb-sub">Aquí se registran las placas de demostración que te llevas para una prueba de manejo (no es el trámite de placas del cliente). Llena los datos y toca INICIAR. Cuando regreses, toca DETENER: el tiempo se registra solo.</p></div>' + (st ? '<div class="plseg"><button type="button" class="on" data-pl="vista" data-v="tab" title="Tablero de placas" aria-label="Tablero de placas">' + IC.plate + '</button><button type="button" data-pl="vista" data-v="hist" title="Historial de uso" aria-label="Historial de uso">' + LIST + '</button>' + (esG() ? '<button type="button" data-pl="cfg" title="Cambiar la lista de placas y unidades" aria-label="Configurar">' + GEAR + '</button>' : '') + '</div>' : '') + '</div>'
-      + '<div id="pl-cfg" class="plcfg"><div class="g2"><label>Placas (una por renglón)<textarea class="cfg" id="pl-cp" rows="6"></textarea></label><label>Unidades de la lista (una por renglón)<textarea class="cfg" id="pl-cu" rows="6"></textarea></label></div><button type="button" class="btn sm" data-pl="cfgsave">Guardar</button></div>'
+    el.innerHTML = '<div class="plwrap"><div class="plbar"><div><h2>Prueba de manejo</h2><p class="rb-sub">Aquí se registran las placas de demostración que te llevas para una prueba de manejo (no es el trámite de placas del cliente). Llena los datos y toca INICIAR. Cuando regreses, toca DETENER: el tiempo se registra solo.</p></div>' + (st ? '<div class="plseg"><button type="button" class="on" data-pl="vista" data-v="tab" title="Tablero de placas" aria-label="Tablero de placas">' + IC.plate + '</button><button type="button" data-pl="vista" data-v="hist" title="Historial de uso" aria-label="Historial de uso">' + LIST + '</button>' + (esG() ? '<button type="button" data-pl="vista" data-v="cfg" title="Configuración: placas y unidades" aria-label="Configuración">' + IC.gear + '</button>' : '') + '</div>' : '') + '</div>'
       + '<datalist id="pl-ases"></datalist><div id="pl-body"><div id="pl-grid"></div></div></div>';
     if (!el.__bound) {
       el.__bound = true;
@@ -3128,7 +3134,7 @@ const PL = (() => {
     const vuelta = () => { if (!el || !document.body.contains(el)) { clearInterval(tk); return; } if (!document.hidden && vista === 'tab') cargar(); pk = setTimeout(vuelta, espera); };
     espera = 6000; pk = setTimeout(vuelta, espera);
     if (!window.__plvis) { window.__plvis = 1; document.addEventListener('visibilitychange', () => { if (!document.hidden && el && document.body.contains(el) && vista === 'tab') { espera = 6000; cargar(); } }); }
-    if (esG()) api('apiPlacasEstado').then(r => { const a = el.querySelector('#pl-cp'), b = el.querySelector('#pl-cu'); if (a) a.value = r.placas.map(p => p.p).join('\n'); if (b) b.value = r.unidades.join('\n');}).catch(() => {});
+
   }
   return { mount };
 })();
