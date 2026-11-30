@@ -131,6 +131,11 @@
   }
   async function listarF(dir) {
     await checa();
+    /* Rápido: Supabase revisa el permiso solo de los archivos de esta carpeta (sql/15). */
+    try {
+      const r = await db.rpc('api_listar', { p_dir: dir });
+      if (!r.error && Array.isArray(r.data)) return r.data.map(x => ({ id: dir + '/' + x.name, name: x.name, mime: x.mime || mimeDe(x.name) }));
+    } catch (e) {}
     const { data, error } = await FAC().list(dir, { limit: 500, sortBy: { column: 'name', order: 'asc' } });
     if (error) return [];
     return (data || []).filter(x => x.id).map(x => ({ id: dir + '/' + x.name, name: x.name, mime: (x.metadata && x.metadata.mimetype) || mimeDe(x.name) }));
@@ -154,7 +159,17 @@
   /* Inventario pegado desde el sistema de la agencia (con o sin renglón de encabezados). Igual que Facturador.gs. */
   function invParse(texto) {
     const N = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
-    const filas = String(texto || '').split(/\r?\n/).map(l => l.split('\t').map(x => String(x).trim())).filter(c => c.some(x => x));
+    /* Excel pone entre comillas las celdas que traen un salto de renglón adentro (por ejemplo el nombre del vendedor
+       en dos renglones). Hay que leerlas como una sola celda, si no esa unidad se pierde. */
+    const tsv = t => { const R = []; let f = [], c = '', q = false; t = String(t || '').replace(/\r\n?/g, '\n');
+      for (let i = 0; i < t.length; i++) { const ch = t[i];
+        if (q) { if (ch === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += ch === '\n' ? ' ' : ch; }
+        else if (ch === '"' && c === '') q = true;
+        else if (ch === '\t') { f.push(c); c = ''; }
+        else if (ch === '\n') { f.push(c); R.push(f); f = []; c = ''; }
+        else c += ch; }
+      f.push(c); R.push(f); return R; };
+    const filas = tsv(texto).map(l => l.map(x => String(x).replace(/\s+/g, ' ').trim())).filter(c => c.some(x => x));
     if (!filas.length) throw new Error('No hay nada que importar.');
     let hi = -1, H = [], col;
     for (let i = 0; i < Math.min(filas.length, 15); i++) { const h = filas[i].map(N); if (h.some(x => /^inv(entario)?\.?$|^no\.? ?inv/.test(x)) && h.some(x => /^serie|^vin/.test(x))) { hi = i; H = h; break; } }

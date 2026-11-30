@@ -1083,12 +1083,37 @@ body.vdk .wrap{overflow-x:clip}
 #cnt button.stc.ok.on{background:#16a34a;border-color:#16a34a;color:#fff}#cnt button.stc.wip.on{background:#f59e0b;border-color:#f59e0b;color:#fff}#cnt button.stc.no.on{background:#ef4444;border-color:#ef4444;color:#fff}#cnt button.stc.on b{color:#fff}
 .dl td[data-l="ÚLTIMO COMENTARIO"]{font-size:12.5px;color:#64748b;overflow-wrap:anywhere}
 
+/* Ajustes de pantallas en celular */
+.flt label.chkl{display:flex;align-items:center;gap:8px;align-self:end;font-weight:600;min-height:44px;cursor:pointer}.flt label.chkl input{width:22px!important;height:22px;margin:0!important;flex:none}
+.rb-seg.fx-nav{flex-wrap:nowrap;align-items:flex-end}.rb-seg.fx-nav button.fxg{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;padding:8px 10px}.rb-seg.fx-nav button.fxg svg{width:20px;height:20px}
+@media(max-width:620px){
+ .mprow span{flex:none!important}.mprow{margin-bottom:14px}
+ .rb-seg.fx-nav button{padding:9px 10px;font-size:14px}
+ .rolt th,.rolt td{padding:7px 5px!important;font-size:12.5px}.rolt th{white-space:normal!important;line-height:1.2}.rolt th:nth-child(5),.rolt td:nth-child(5){display:none}.rolt input{max-width:96px}
+}
+@container (max-width:600px){
+ .dl tr.r,.dl.l1 tr.r,.dl.l2 tr.r{grid-template-columns:34px minmax(0,1fr) auto!important;gap:5px 10px!important;padding:10px 12px 10px 10px!important}
+ .dl td::before{display:none!important}
+ .dl td.cx{grid-column:1!important;grid-row:1!important;align-self:start}
+ .dl td.sb{grid-column:1!important;grid-row:2/5!important;align-self:start!important;justify-self:center}
+ .dl td.sb:first-child{grid-row:1/span 5!important;margin:-10px 0 -10px -10px!important;align-self:stretch!important;justify-self:stretch}
+ .dl td[data-l="CLIENTE"]{grid-column:2!important;grid-row:1!important}
+ .dl td[data-l="TEMP."]{grid-column:3!important;grid-row:1!important;justify-self:end;align-self:start}
+ .dl td[data-l="FECHA"]{grid-column:2!important;grid-row:2!important}.dl td[data-l="FECHA"] .dt,.dl td[data-l="FECHA"] .hm{display:inline;margin:0 6px 0 0;font-size:12px}
+ .dl td[data-l="AC"]{grid-column:3!important;grid-row:2!important;justify-self:end}
+ .dl td[data-l="MEDIO"]{grid-column:2!important;grid-row:3!important;align-self:center}
+ .dl td[data-l="QID"]{grid-column:3!important;grid-row:3!important;justify-self:end}.dl input.qid{width:96px!important;max-width:96px!important}
+ .dl td[data-l="UNIDAD"],.dl td[data-l="ASESOR"]{grid-column:2/4!important;grid-row:auto!important}
+ .dl td[data-l="ÚLTIMO COMENTARIO"]{grid-column:2/4!important;grid-row:auto!important}
+ .dl .nm{font-size:14px}
+}
+
 </style></head>
 <body>
 <div class="wrap"><div id="app"><p style="color:#94a3b8;padding:16px">Cargando…</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=20261130"></script>
-<script src="api.js?v=20261130"></script>
+<script src="config.js?v=20261130b"></script>
+<script src="api.js?v=20261130b"></script>
 <script src="ine-editor.js"></script>
 <script>
 
@@ -1339,8 +1364,8 @@ function rolSec(){const k=rdate();if(!(k in rd))needRol(k);const ex=rd[k]||[],p=
  const lista=cfg.asesores.slice().sort((a,b)=>{const ia=ex.findIndex(i=>i.a===a),ib=ex.findIndex(i=>i.a===b);return (ia<0?1e3:ia)-(ib<0?1e3:ib)});
  const rows=lista.map(a=>{const z=asis.find(x=>x.f===k&&x.a===a),e=ex.find(i=>i.a===a);if(!z&&!e&&!ui.todos)return '';
   return `<tr data-a="${esc(a)}"><td class="grip" title="Arrastra para reordenar" style="cursor:grab;touch-action:none;user-select:none;font-size:20px;color:#64748b;width:30px">☰</td><td><input type="checkbox" class="ck" ${e?'checked':''} style="width:auto;margin:0"></td><td class="no" style="font-weight:700;width:30px"></td><td>${esc(nom(a))}</td><td>${eq(a)}</td><td>${z?z.h.slice(0,5):'—'}</td><td><input class="hr" list="hrs" value="${esc(e?e.h:'')}" placeholder="Horario de comida" style="margin:0;padding:6px 8px"></td></tr>`}).join('');
- return `<div class="flt" style="max-width:560px"><label>Fecha<input type="date" data-g="rd" value="${k}"></label><label style="align-self:end"><input type="checkbox" data-g="todos" ${ui.todos?'checked':''} style="width:auto;margin:0 6px 0 0">Mostrar todos los asesores</label></div>
-<datalist id="hrs">${Hs.map(h=>`<option value="${h}">`).join('')}</datalist><div class="tw"><table><thead><tr><th></th><th></th><th>#</th><th>VENDEDOR</th><th>EQ</th><th>LLEGADA</th><th>HORARIO DE COMIDA</th></tr></thead><tbody>${rows||'<tr><td colspan="7" style="color:var(--mut)">Aún no hay asesores con asistencia este día.</td></tr>'}</tbody></table></div>
+ return `<div class="flt" style="max-width:560px"><label>Fecha<input type="date" data-g="rd" value="${k}"></label><label class="chkl"><input type="checkbox" data-g="todos" ${ui.todos?'checked':''}>Mostrar todos los asesores</label></div>
+<datalist id="hrs">${Hs.map(h=>`<option value="${h}">`).join('')}</datalist><div class="tw"><table class="rolt"><thead><tr><th></th><th></th><th>#</th><th>VENDEDOR</th><th>EQ</th><th>LLEGADA</th><th>HORARIO DE COMIDA</th></tr></thead><tbody>${rows||'<tr><td colspan="7" style="color:var(--mut)">Aún no hay asesores con asistencia este día.</td></tr>'}</tbody></table></div>
 <div class="row" style="justify-content:flex-start"><button class="btn sm" data-act="saverol">Guardar rol de piso</button></div><p class="sub">Marca a quienes atenderán piso y elige o escribe su horario de comida. Arrastra el icono ☰ hacia arriba o abajo para cambiar el orden (el # 1 atiende primero) y pulsa Guardar.</p>`}
 function miaSec(){const k=hoy(),z=asis.find(x=>x.f===k&&x.a===sess.a);if(!(k in rd))needRol(k);const d=rd[k],it=d&&d.find(i=>i.a===sess.a);
  const c=(t,v)=>`<div class="info" style="flex:1;min-width:180px;margin:0"><b style="display:block;font-size:12px;text-transform:uppercase;color:var(--mut)">${t}</b><span style="font-size:20px;font-weight:700">${v}</span></div>`;
@@ -2527,8 +2552,8 @@ const FX = (() => {
     Promise.all([api('apiFactBoot', sess.token), api('apiFactCatalogos', sess.token)]).then(r => { boot = r[0]; cats = r[1]; nav(); ir('form'); if (FX.go) { const g0 = FX.go; FX.go = null; if (g0.k === 'pl') { ir('pl'); cargarPl(g0.f); } else { cargar(g0.f); } } plantilla('pedido').catch(() => {}); plantilla('amdaPF').catch(() => {}); }).catch(e => { $$('#fx-body').innerHTML = '<div class="rb-msg er">' + esc(e.message) + '</div>'; });
     loadPdf().catch(() => {});
     function nav() {
-      const b = [['form', 'Nueva / corregir'], ['pl', 'Trámite de placas']]; if (boot.admin) b.push(['set', 'Ajustes']);
-      $$('#fx-nav').innerHTML = b.map(x => '<button type="button" data-v="' + x[0] + '">' + x[1] + '</button>').join('');
+      const b = [['form', 'Nueva / corregir'], ['pl', 'Trámite de placas']]; if (boot.admin) b.push(['set', '']);
+      $$('#fx-nav').innerHTML = b.map(x => x[0] === 'set' ? '<button type="button" class="fxg" data-v="set" title="Ajustes" aria-label="Ajustes">' + IC.gear + '</button>' : '<button type="button" data-v="' + x[0] + '">' + x[1] + '</button>').join('');
       $$('#fx-nav').onclick = e => { const t = e.target.closest('button'); if (t) ir(t.dataset.v); };
     }
     function ir(v) {
