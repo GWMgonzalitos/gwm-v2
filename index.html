@@ -1082,6 +1082,7 @@ body.vdk .wrap{overflow-x:clip}
 #cnt button.stc{border:1px solid #e2e8f0;background:#fff;color:#334155;padding:4px 12px}#cnt button.stc.ok{background:#f0fdf4;border-color:#bbf7d0}#cnt button.stc.wip{background:#fffbeb;border-color:#fde68a}#cnt button.stc.no{background:#fef2f2;border-color:#fecaca}
 #cnt button.stc.ok.on{background:#16a34a;border-color:#16a34a;color:#fff}#cnt button.stc.wip.on{background:#f59e0b;border-color:#f59e0b;color:#fff}#cnt button.stc.no.on{background:#ef4444;border-color:#ef4444;color:#fff}#cnt button.stc.on b{color:#fff}
 .dl td[data-l="ÚLTIMO COMENTARIO"]{font-size:12.5px;color:#64748b;overflow-wrap:anywhere}
+.fch.fci{background:#0f1b2d!important;color:#fff!important;font-weight:800}.fch.fcse{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.02em}
 
 /* Ajustes de pantallas en celular */
 .flt label.chkl{display:flex;align-items:center;gap:8px;align-self:end;font-weight:600;min-height:44px;cursor:pointer}.flt label.chkl input{width:22px!important;height:22px;margin:0!important;flex:none}
@@ -4493,12 +4494,12 @@ const FAC = (() => {
     const ases = [...new Set(lista.map(x => x.asesor))].sort();
     body().innerHTML = '<h2 class="fh">Facturas</h2><div class="ffl"><select id="fa-mes"><option value="">Todos los meses</option>' + meses.map(m => '<option value="' + m + '"' + (m === st.mes ? ' selected' : '') + '>' + mlab(m) + '</option>').join('') + '</select>' +
       (adm() ? '<select id="fa-ases"><option value="">Todos los asesores</option>' + ases.map(a => '<option' + (a === st.ases ? ' selected' : '') + '>' + esc(a) + '</option>').join('') + '</select>' : '') +
-      '<label class="fsq">' + I.search + '<input id="fa-q" placeholder="Factura, No. de cliente o nombre" value="' + esc(st.q) + '"></label></div><div class="fcn" id="fa-n"></div><div id="fa-l"></div>';
+      '<label class="fsq">' + I.search + '<input id="fa-q" placeholder="Factura, cliente, nombre, inventario o serie" value="' + esc(st.q) + '"></label></div><div class="fcn" id="fa-n"></div><div id="fa-l"></div>';
     const pinta = () => {
       st.mes = $('#fa-mes').value; st.ases = $('#fa-ases') ? $('#fa-ases').value : ''; st.q = $('#fa-q').value;
       const q = st.q.toUpperCase().trim();
-      const l = lista.filter(x => (!st.mes || mk(x.ts) === st.mes) && (!st.ases || x.asesor === st.ases) && (!q || [x.folio, x.nombre, x.noCliente, x.noFactura, x.qid, x.asesor].join(' ').toUpperCase().indexOf(q) >= 0));
-      $('#fa-n').innerHTML = '<b>' + l.length + '</b> factura' + (l.length === 1 ? '' : 's') + (st.mes ? ' en ' + mlab(st.mes) : '');
+      const l = lista.filter(x => (q || !st.mes || mk(x.ts) === st.mes) && (!st.ases || x.asesor === st.ases) && (!q || [x.folio, x.nombre, x.noCliente, x.noFactura, x.qid, x.asesor, x.inv ? 'INV ' + x.inv : '', x.serie, x.unidad, x.version].join(' ').toUpperCase().indexOf(q) >= 0));
+      $('#fa-n').innerHTML = '<b>' + l.length + '</b> factura' + (l.length === 1 ? '' : 's') + (q ? ' en todos los meses' : st.mes ? ' en ' + mlab(st.mes) : '');
       $('#fa-l').innerHTML = '<div class="clg">' + (l.slice(0, 150).map(card).join('') || '<div class="mut" style="padding:14px">No hay facturas con ese filtro.</div>') + '</div>';
     };
     ['fa-mes', 'fa-ases'].forEach(i => { const e = $('#' + i); if (e) e.onchange = pinta; });
@@ -4509,7 +4510,7 @@ const FAC = (() => {
   function stOf(x) { return x.canc ? 'no' : (x.precioC && x.saldoC <= 0) ? 'ok' : 'wip'; }
   function card(x) {
     const s = stOf(x), sal = x.canc ? '<span class="fcb no">Cancelada</span>' : !x.precioC ? '<span class="mut">—</span>' : x.saldoC <= 0 ? '<span class="fcb ok">Pagada</span>' : '<small>Saldo</small><b class="sal1">' + monC(x.saldoC) + '</b>';
-    return '<div class="clc fc ' + s + '" data-f="' + esc(x.folio) + '"><div class="cl-av">' + esc(ini(x.nombre)) + '</div><div class="cl-m"><b class="cl-n">' + esc(x.nombre) + '</b><small>' + esc([x.noFactura ? 'Factura ' + x.noFactura : 'Sin No. de factura', x.noCliente ? 'cliente ' + x.noCliente : '', x.folio].filter(Boolean).join(' · ')) + '</small><div class="cl-t"><span class="fch">' + esc([x.unidad, x.version, x.anio].filter(Boolean).join(' ') || 'Sin unidad') + '</span><span class="fch">' + esc(x.asesor) + '</span><span class="fch">' + esc(String(x.ts).slice(0, 10)) + '</span></div></div><div class="fcs">' + sal + '</div></div>';
+    return '<div class="clc fc ' + s + '" data-f="' + esc(x.folio) + '"><div class="cl-av">' + esc(ini(x.nombre)) + '</div><div class="cl-m"><b class="cl-n">' + esc(x.nombre) + '</b><small>' + esc([x.noFactura ? 'Factura ' + x.noFactura : 'Sin No. de factura', x.noCliente ? 'cliente ' + x.noCliente : '', x.folio].filter(Boolean).join(' · ')) + '</small><div class="cl-t">' + (x.inv ? '<span class="fch fci">INV ' + esc(x.inv) + '</span>' : '') + '<span class="fch">' + esc([x.unidad, x.version, x.anio].filter(Boolean).join(' ') || 'Sin unidad') + '</span>' + (x.serie ? '<span class="fch fcse">' + esc(x.serie) + '</span>' : '') + '<span class="fch">' + esc(x.asesor) + '</span><span class="fch">' + esc(String(x.ts).slice(0, 10)) + '</span></div></div><div class="fcs">' + sal + '</div></div>';
   }
 
   let curFol = '';
