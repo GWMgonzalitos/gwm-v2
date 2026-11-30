@@ -661,6 +661,60 @@ input[type=date]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http:%2F
 .hmpay{margin-top:14px;background:#f6f8fb;border-radius:14px;padding:12px 14px}.hmpt2{font-size:11.5px;font-weight:800;letter-spacing:.06em;color:#64748b;text-transform:uppercase;margin-bottom:4px}.hmpay p{margin:0 0 6px;color:#334155}
 .hmnum{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:8px 8px 8px 14px}.hmnum b{font-size:18px;letter-spacing:.04em;font-variant-numeric:tabular-nums;word-break:break-all}
 .hmcp{width:38px;height:38px;border-radius:10px;border:0;background:#0f1b2d;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0}
+
+/* ===== Réplica: arreglos de iPhone / iPad ===== */
+html{overflow-x:hidden;overscroll-behavior:none;background:#0b1422}
+html:has(#modal .ov,#modal2 .ov,#modal3 .ov,#modalq .ov),html:has(#modal .ov,#modal2 .ov,#modal3 .ov,#modalq .ov) body{overflow:hidden!important}
+.ov{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body{overflow-x:clip;max-width:100%;overscroll-behavior:none;background-color:#0b1422;min-height:100dvh}
+body.vdk .wrap{overflow-x:clip}
+.ov{top:env(safe-area-inset-top);padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+#modal2 .hd,#modal3 .hd{flex-wrap:nowrap;align-items:flex-start;gap:10px}#modal2 .hd>div,#modal3 .hd>div{min-width:0;flex:1}
+#modal3 .hd>.ia{width:40px;height:40px;border-radius:50%;background:#eef2f7;color:#334155;flex:none}
+/* Usuarios por grupos */
+.us-g{border:1px solid #e6ebf2;border-radius:14px;background:#fff;overflow:hidden}
+.us-gh{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 4px}
+.us-gt{flex:1;display:flex;align-items:center;gap:10px;border:0;background:none;font:inherit;cursor:pointer;padding:8px 6px;text-align:left;color:#0f1b2d}
+.us-gt i{display:inline-flex;color:#94a3b8;transition:transform .15s}.us-g.ab .us-gt i{transform:rotate(90deg)}
+.us-gt b{font-size:15px}.us-gt span{min-width:24px;height:22px;padding:0 7px;border-radius:11px;background:#eef2f7;color:#475569;font:700 12px/22px system-ui;text-align:center}
+.us-gl{display:flex;flex-direction:column;gap:6px;padding:0 8px 8px}.us-gl .us-r{border-color:#eef1f6}
+.us-l{gap:8px!important}
+.us-r select[data-us=rol]{min-width:150px}
+@media(max-width:1023px){
+ body:has(#modal .ov,#modal2 .ov,#modal3 .ov,#modalq .ov,#hov.bell,#hov.up) .hbar{display:none!important}
+ body:has(.wrap input:focus,.wrap textarea:focus,.wrap select:focus) .hbar{display:none!important}
+ /* Emitir solicitud: cada cliente en tarjeta */
+ #emtbl table,#emtbl tbody,#emtbl tr,#emtbl td{display:block;width:auto}#emtbl thead{display:none}
+ #emtbl tr{display:grid!important;grid-template-columns:1fr auto;gap:2px 10px;padding:11px 4px;border-bottom:1px solid #edf0f5;align-items:center}
+ #emtbl td{padding:0!important;border:0!important}
+ #emtbl td:nth-child(1){grid-column:1;font-weight:600;font-size:14px}
+ #emtbl td:nth-child(2),#emtbl td:nth-child(3){grid-column:1;font-size:12px;color:var(--mut);display:inline}
+ #emtbl td:nth-child(3){grid-row:3}
+ #emtbl td:nth-child(4){grid-column:2;grid-row:1/4;text-align:right;white-space:normal;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+ #emtbl table{width:100%!important;min-width:0!important;table-layout:auto}#emtbl{overflow:visible!important}#emtbl td:nth-child(1){white-space:normal;word-break:break-word}
+ #modal3 .flt{display:grid;grid-template-columns:1fr;gap:8px}#modal3 .flt input,#modal3 .flt select{width:100%;max-width:none}
+ /* Accesos: plan a todo lo ancho */
+ .rb:has(.accT)>h2{display:none}
+ .accT tr{grid-template-columns:1fr auto!important;gap:8px 10px!important}
+ .accT td[data-l=ASESOR]{order:1}.accT td[data-l=DESDE]{order:2;text-align:right;align-self:center}
+ .accT td[data-l=PLAN]{order:3;grid-column:1/-1}.accT td[data-l=INCLUYE]{order:4;grid-column:1/-1}
+ .accT td[data-l=ASESOR]::before,.accT td[data-l=PLAN]::before,.accT td[data-l=DESDE]::before{display:none!important}
+ .accT .plseg{display:flex;width:100%}.accT .plseg button{flex:1}
+ .accT td[data-l=INCLUYE]::before{display:inline!important;margin-right:6px}
+}
+/* iPad: barra lateral angosta, solo íconos */
+@media(min-width:1024px) and (max-width:1366px) and (pointer:coarse){
+ .dks{width:84px;padding:16px 10px 12px;align-items:stretch}
+ .dkb{display:none}.dkv{align-items:center;gap:2px;overflow-x:hidden;scrollbar-width:none}.dkv::-webkit-scrollbar{display:none}.dkv h5{display:block;width:34px;height:1px;background:#ffffff1f;margin:8px auto;font-size:0}
+ .dkn{width:58px;height:42px;flex:none;justify-content:center;padding:0}.dkn b,.dkl{display:none}
+ .dki{width:36px;height:36px;border-radius:11px}.dki svg{width:20px;height:20px}.dkn.on::before{left:-10px}
+ .dkn.lk{opacity:.45}
+ .dku{flex-direction:row;justify-content:center;gap:6px;padding:8px 0 0}.dkun,.dka{display:none}.dku .dkq{width:32px;height:32px;border-radius:9px}
+ .dkv h5{margin:5px auto!important}
+ body.vdk .wrap{padding:22px 22px 40px 106px!important}
+ .hmpn{right:22px}
+}
+
 .hmn.nw{background:#fffbeb}.hmn.nw b::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-left:8px;vertical-align:middle}
 
 /* ===== Inicio nuevo (tarjetas, barra de abajo, panel Más) ===== */
@@ -943,6 +997,8 @@ input[type=date]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http:%2F
  .ivr .ivy,.ivr .ivk,.ivr .ivl,.ivr .ivd{grid-area:m}.ivr{grid-template-columns:auto 1fr auto}
  .ivr .ivy,.ivr .ivk,.ivr .ivl,.ivr .ivd{display:inline-flex;margin-right:10px}}
 @media(max-width:1180px){.ivr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.ivr .ivu{flex:1 1 160px;min-width:0}.ivr .ive{flex:0 0 auto;text-align:right;max-width:100%}.ivr .ivc{flex:1 1 100%}.ivr .ivy,.ivr .ivk,.ivr .ivl,.ivr .ivd{margin:0}}
+.ivlist,#iv-tbl{container-type:inline-size}
+@container (max-width:1040px){.ivh{display:none}.ivr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.ivr .ivu{flex:1 1 160px;min-width:0}.ivr .ive{flex:0 0 auto;text-align:right;max-width:100%}.ivr .ivc{flex:1 1 100%}.ivr .ivy,.ivr .ivk,.ivr .ivl,.ivr .ivd{margin:0;display:inline-flex}.ive small{max-width:260px}}
 .ivm{max-width:560px}.ivmh{display:flex;align-items:center;gap:12px;margin-bottom:14px}.ivmh>div{flex:1;min-width:0}.ivmh b{display:block;line-height:1.25}.ivmh small{font:12px ui-monospace,Menlo,monospace;color:#64748b}
 .ivx{border:0;background:#eef2f7;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:#334155;padding:0;flex:none}
 .ivdt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px;background:#f6f8fb;border-radius:14px;padding:12px 14px;margin-bottom:14px}
@@ -1111,6 +1167,7 @@ const PRE={m:{},t:{},busy:{},seen:{}},PRE_OK=new Set(['apiFactBoot','apiInvVer',
 const pkey=(n,a)=>'gwm_c_'+(typeof sess!=='undefined'&&sess?sess.u:'')+'|'+n+'|'+JSON.stringify(a.slice(1));
 const pclear=()=>{try{Object.keys(localStorage).filter(x=>x.indexOf('gwm_c_')===0).forEach(x=>localStorage.removeItem(x))}catch(e){}};
 const fresh_=(n,a,d)=>window.dispatchEvent(new CustomEvent('apifresh',{detail:{name:n,args:a,data:d}}));
+const TO_=(p,ms)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('Tardó demasiado en responder. Revisa tu internet y vuelve a intentar.')),ms);p.then(v=>{clearTimeout(t);ok(v)},e=>{clearTimeout(t);no(e)})});
 const api=(name,...args)=>{
  if(EST.has(name)){const pk2=pkey(name,args),first=!PRE.seen[pk2];PRE.seen[pk2]=1;
   const run=()=>tm(name,apiRaw(name,...args)).then(r=>{if(!(r&&r.same)){try{localStorage.setItem(pk2,JSON.stringify({t:Date.now(),d:JSON.stringify(r)}))}catch(e){}}return r});
@@ -1118,7 +1175,7 @@ const api=(name,...args)=>{
   return run()}
  if(!PRE_OK.has(name)){if(!/^api\w*(Lista|List|Get|Estado|Ver|Boot|Url|Header|Prev|Detail|File|Archivo|Rol|Catalogos|Bundle|Login|DocGet|Diag|Kpi)$/.test(name)){PRE.m={};PRE.t={};PRE.seen={};pclear()}return tm(name,apiRaw(name,...args))}
  const k=name+'|'+JSON.stringify(args),pk=PST.has(name)?pkey(name,args):'',
-  fresh=()=>PRE.busy[k]||(PRE.busy[k]=tm(name,apiRaw(name,...args)).then(r=>{const j=JSON.stringify(r);PRE.m[k]=j;PRE.t[k]=Date.now();delete PRE.busy[k];if(pk){try{localStorage.setItem(pk,JSON.stringify({t:Date.now(),d:j}))}catch(e){}}return r},e=>{delete PRE.busy[k];throw e}));
+  fresh=()=>PRE.busy[k]||(PRE.busy[k]=tm(name,TO_(apiRaw(name,...args),25000)).then(r=>{const j=JSON.stringify(r);PRE.m[k]=j;PRE.t[k]=Date.now();delete PRE.busy[k];if(pk){try{localStorage.setItem(pk,JSON.stringify({t:Date.now(),d:j}))}catch(e){}}return r},e=>{delete PRE.busy[k];throw e}));
  if(!PRE.m[k]&&pk){try{const o=JSON.parse(localStorage.getItem(pk)||'null');if(o&&Date.now()-o.t<864e5){PRE.m[k]=o.d;PRE.t[k]=o.t}}catch(e){}}
  const age=Date.now()-(PRE.t[k]||0);
  if(PRE.m[k]&&age<(pk?864e5:60000)){const prev=PRE.m[k],c=JSON.parse(prev);if(age>15000)fresh().then(r=>{if(JSON.stringify(r)!==prev)fresh_(name,args,r)},()=>{});return Promise.resolve(c)}
@@ -1384,7 +1441,7 @@ document.addEventListener('click',async e=>{document.querySelectorAll('.ddm.on')
  else if(a==='sqretry'){const it=sfail.splice(+t.dataset.i,1)[0];if(it){it.n=0;sq.push(it);pump()}}
  else if(a==='sqdrop'){sfail.splice(+t.dataset.i,1);renderSq()}
  else if(a==='send')send();else if(a==='login')login();else if(a==='asis')doAsis();else if(a==='cpw')doCpw();else if(a==='reasignar')doReasignar();else if(a==='logout')logout();
- else if(a==='tab'){tab=v;ui={mes:MES0(),ases:sess.r==='V'?sess.a:'',uni:'',temp:'',q:'',dia:'',asc:false,open:null,del:false,lim:LIM};render();loadBundle()}
+ else if(a==='tab'){for(const id of ['#modal3','#modal2','#modal']){const m=$(id);if(m&&m.querySelector('.ov'))cerrarModal(m)}if(typeof HOME!=='undefined')HOME.close();tab=v;ui={mes:MES0(),ases:sess.r==='V'?sess.a:'',uni:'',temp:'',q:'',dia:'',asc:false,open:null,del:false,lim:LIM};render();loadBundle()}
  else if(a==='ddt'){$('#ddm').classList.toggle('on')}
  else if(a==='mt'){$('#tmm').classList.toggle('on')}
  else if(a==='eye'){const i=$('#lp');if(i){i.type=i.type==='password'?'text':'password';t.innerHTML=i.type==='password'?IC.eye:IC.eyeoff}}
@@ -3794,7 +3851,9 @@ const KPI = (() => {
 
 /* ===== Usuarios (gerente, en Configuración) ===== */
 const USR = (() => {
-  let box = null, L = null, yo = '', q = '', nuevo = false, llave = '', ver = '';
+  let box = null, L = null, yo = '', q = '', nuevo = false, nRol = 'V', llave = '', ver = '', abiertos = {};
+  const GRP = [['V', 'Asesores'], ['N', 'Liners'], ['F', 'F&I'], ['R', 'Recepción'], ['A', 'Administración'], ['P', 'Previas'], ['L', 'Redes'], ['G', 'Gerencia']];
+  const chv = () => SVI('<path d="M7 5l5 5-5 5"/>');
   const ROL = [['V', 'Asesor'], ['N', 'Liner'], ['G', 'Gerente'], ['R', 'Recepción'], ['F', 'F&I'], ['A', 'Administración'], ['P', 'Previas'], ['L', 'Redes']];
   const rolN = r => (ROL.find(x => x[0] === r) || [r, r])[1];
   const SVI = d => '<svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
@@ -3807,7 +3866,7 @@ const USR = (() => {
     return '<div class="us-r' + (u.activo ? '' : ' off') + '" data-u="' + esc(u.usuario) + '"><span class="us-av">' + esc(u.usuario.charAt(0).toUpperCase()) + '</span>'
       + '<div class="us-n"><b>' + esc(u.usuario) + '</b><small>' + (u.ultimo ? 'Entró ' + esc(u.ultimo) : 'Todavía no entra') + '</small></div>'
       + '<select data-us="rol"' + (yoMismo ? ' disabled' : '') + '>' + optRol(u.rol) + '</select>'
-      + '<select data-us="as" class="' + (falta ? 'falta' : '') + '">' + optAs(u.asesor, u.rol) + '</select>'
+      + (u.rol === 'V' || u.rol === 'N' ? '<select data-us="as" class="' + (falta ? 'falta' : '') + '">' + optAs(u.asesor, u.rol) + '</select>' : '<input type="hidden" data-us="as" value="' + esc(u.asesor || '') + '"><span></span>')
       + (llave === u.usuario ? '<div class="us-k"><input data-us="nc" type="' + (ver ? 'text' : 'password') + '" placeholder="Nueva contraseña" autocomplete="new-password"><button type="button" class="us-ic" data-us="ver" title="Ver" aria-label="Ver contraseña">' + I.ojo + '</button><button type="button" class="us-ic ok" data-us="kok" title="Guardar" aria-label="Guardar contraseña">' + I.ok + '</button><button type="button" class="us-ic" data-us="kno" title="Cancelar" aria-label="Cancelar">' + I.x + '</button></div>'
         : '<div class="us-a"><button type="button" class="us-ic" data-us="key" title="Cambiar contraseña" aria-label="Cambiar contraseña">' + I.key + '</button><label class="us-sw" title="' + (u.activo ? 'Activo: puede entrar' : 'Dado de baja: no puede entrar') + '"><input type="checkbox" data-us="act"' + (u.activo ? ' checked' : '') + (yoMismo ? ' disabled' : '') + '><i></i></label></div>')
       + '</div>';
@@ -3817,10 +3876,11 @@ const USR = (() => {
     if (!L) { box.innerHTML = '<h4>Usuarios</h4><p class="mut">Cargando…</p>'; return }
     const t = q.toLowerCase(), vis = L.filter(u => !t || (u.usuario + ' ' + u.asesor + ' ' + rolN(u.rol)).toLowerCase().includes(t));
     const act = L.filter(u => u.activo).length;
-    box.innerHTML = '<div class="us-h"><div><h4>Usuarios</h4><p class="sub">' + act + ' activos. Cambia el rol o el nombre y se guarda solo. Con la llave cambias la contraseña; con el interruptor das de baja.</p></div><button type="button" class="us-ic ok big" data-us="nuevo" title="Nuevo usuario" aria-label="Nuevo usuario">' + (nuevo ? I.x : I.mas) + '</button></div>'
-      + (nuevo ? '<div class="us-new"><input data-us="nu" placeholder="Usuario (sin espacios)" autocapitalize="none" autocomplete="off"><input data-us="np" type="text" placeholder="Contraseña (6 o más)" autocomplete="new-password"><select data-us="nr">' + optRol('V') + '</select><select data-us="na">' + optAs('', 'V') + '</select><button type="button" class="us-ic ok" data-us="crear" title="Crear" aria-label="Crear usuario">' + I.ok + '</button></div>' : '')
+    box.innerHTML = '<div class="us-h"><div><h4>Usuarios</h4><p class="sub">' + act + ' activos. Toca un grupo para verlo. Para cambiar a alguien de grupo, cambia su rol.</p></div><button type="button" class="us-ic ok big" data-us="nuevo" title="Nuevo usuario" aria-label="Nuevo usuario">' + (nuevo ? I.x : I.mas) + '</button></div>'
+      + (nuevo ? '<div class="us-new"><input data-us="nu" placeholder="Usuario (sin espacios)" autocapitalize="none" autocomplete="off"><input data-us="np" type="text" placeholder="Contraseña (6 o más)" autocomplete="new-password"><select data-us="nr">' + optRol(nRol) + '</select><select data-us="na"' + (nRol === 'V' || nRol === 'N' ? '' : ' style="visibility:hidden"') + '>' + optAs('', nRol) + '</select><button type="button" class="us-ic ok" data-us="crear" title="Crear" aria-label="Crear usuario">' + I.ok + '</button></div>' : '')
       + '<label class="ct-q us-q">' + IC.search + '<input data-us="q" placeholder="Buscar usuario, nombre o rol" value="' + esc(q) + '"></label>'
-      + '<div class="us-l">' + (vis.map(fila).join('') || '<p class="mut">Sin resultados.</p>') + '</div>';
+      + '<div class="us-l">' + (vis.length ? GRP.concat([['_', 'Dados de baja']]).map(g => { const l = vis.filter(u => g[0] === '_' ? !u.activo : u.activo && u.rol === g[0]); if (!l.length && (g[0] === '_' || t)) return ''; const ab = t || abiertos[g[0]];
+          return '<div class="us-g' + (ab ? ' ab' : '') + '"><div class="us-gh"><button type="button" class="us-gt" data-us="tg" data-g="' + g[0] + '"><i>' + chv() + '</i><b>' + g[1] + '</b><span>' + l.length + '</span></button>' + (g[0] === '_' ? '' : '<button type="button" class="us-ic" data-us="ng" data-g="' + g[0] + '" title="Nuevo en ' + g[1] + '" aria-label="Nuevo usuario en ' + g[1] + '">' + I.mas + '</button>') + '</div>' + (ab ? '<div class="us-gl">' + (l.map(fila).join('') || '<p class="mut" style="margin:4px 8px">Nadie en este grupo.</p>') + '</div>' : '') + '</div>' }).join('') : '<p class="mut">Sin resultados.</p>') + '</div>';
   }
   async function load() { try { const r = await api('apiUsrLista', sess.token); L = r.usuarios; yo = r.yo } catch (e) { toast(e.message) } paint() }
   async function guardar(row) {
@@ -3836,7 +3896,9 @@ const USR = (() => {
     if (el.dataset.us) return; el.dataset.us = 1;
     el.addEventListener('click', async e => {
       const b = e.target.closest('button[data-us]'); if (!b) return; const a = b.dataset.us, row = b.closest('[data-u]');
-      if (a === 'nuevo') { nuevo = !nuevo; paint(); const i = box.querySelector('[data-us=nu]'); if (i) i.focus() }
+      if (a === 'tg') { abiertos[b.dataset.g] = !abiertos[b.dataset.g]; paint(); return }
+      if (a === 'ng') { nuevo = true; nRol = b.dataset.g; abiertos[nRol] = true; paint(); const i = box.querySelector('[data-us=nu]'); if (i) { i.focus(); i.scrollIntoView({block: 'center', behavior: 'smooth'}) } return }
+      if (a === 'nuevo') { nuevo = !nuevo; nRol = 'V'; paint(); const i = box.querySelector('[data-us=nu]'); if (i) i.focus() }
       else if (a === 'key') { llave = row.dataset.u; ver = ''; paint(); const i = box.querySelector('[data-us=nc]'); if (i) i.focus() }
       else if (a === 'kno') { llave = ''; paint() }
       else if (a === 'ver') { ver = ver ? '' : 1; const i = box.querySelector('[data-us=nc]'); i.type = ver ? 'text' : 'password' }
@@ -3856,7 +3918,7 @@ const USR = (() => {
     el.addEventListener('change', e => {
       const a = e.target.dataset && e.target.dataset.us, row = e.target.closest('[data-u]');
       if (row && (a === 'rol' || a === 'as' || a === 'act')) guardar(row);
-      if (a === 'nr') { const s2 = box.querySelector('[data-us=na]'); s2.innerHTML = optAs(s2.value, e.target.value) }
+      if (a === 'nr') { nRol = e.target.value; const s2 = box.querySelector('[data-us=na]'); s2.innerHTML = optAs(s2.value, e.target.value); s2.style.visibility = (nRol === 'V' || nRol === 'N') ? '' : 'hidden' }
     });
     el.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.us === 'q') { q = e.target.value; const pos = e.target.selectionStart; paint(); const i = box.querySelector('[data-us=q]'); i.focus(); i.setSelectionRange(pos, pos) } });
     el.addEventListener('keydown', e => { const a = e.target.dataset && e.target.dataset.us; if (e.key === 'Enter' && a === 'nc') box.querySelector('[data-us=kok]').click(); if (e.key === 'Enter' && (a === 'nu' || a === 'np')) box.querySelector('[data-us=crear]').click() });
@@ -4103,14 +4165,14 @@ const HOME = (() => {
     badge(); const o = ov(); if (o && o.className === 'bell') show('bell');
   }
 
-  const dkI = (x, ok) => ok ? '<button class="dkn' + (tab === x[0] ? ' on' : '') + '" data-act="tab" data-v="' + x[0] + '"><span class="dki" style="' + (x[3] && tab !== x[0] ? 'color:' + x[3] : '') + '">' + x[2] + '</span><b>' + x[1] + '</b></button>' :
-    '<button class="dkn lk" data-h="up" data-k="' + x[0] + '"><span class="dki">' + x[2] + '</span><b>' + x[1] + '</b><span class="dkl">' + I.lock + '</span></button>';
+  const dkI = (x, ok) => ok ? '<button class="dkn' + (tab === x[0] ? ' on' : '') + '" data-act="tab" data-v="' + x[0] + '" title="' + esc(x[1]) + '"><span class="dki" style="' + (x[3] && tab !== x[0] ? 'color:' + x[3] : '') + '">' + x[2] + '</span><b>' + x[1] + '</b></button>' :
+    '<button class="dkn lk" data-h="up" data-k="' + x[0] + '" title="' + esc(x[1]) + '"><span class="dki">' + x[2] + '</span><b>' + x[1] + '</b><span class="dkl">' + I.lock + '</span></button>';
   let sideAnt = '';
   function side() {
     const enInicio = tab === 'home', cas = !enInicio && sideAnt === 'home'; sideAnt = tab;
     const princ = enInicio ? '' : '<div class="dkcas' + (cas ? ' an' : '') + '">' + (T1().length ? '<h5>Principal</h5>' : '') + T1().map(x => dkI(x, true)).join('') + (T2().length ? '<h5>Más</h5>' + T2().map(x => dkI(x, true)).join('') : '') + '</div>';
     return '<aside class="dks"><div class="dkb"><div class="brand">GWM GONZALITOS<small>' + esc(RL()) + '</small></div></div><nav class="dkv">' +
-      '<button class="dkn' + (tab === 'home' ? ' on' : '') + '" data-act="tab" data-v="home"><span class="dki">' + I.home + '</span><b>Inicio</b></button>' +
+      '<button class="dkn' + (tab === 'home' ? ' on' : '') + '" data-act="tab" data-v="home" title="Inicio"><span class="dki">' + I.home + '</span><b>Inicio</b></button>' +
       princ +
       (modsV().length ? '<h5>Módulos</h5>' : '') + modsV().map(x => dkI(x, okM(x[0]))).join('') + '</nav>' +
       '<div class="dkf"><div class="dku"><span class="dka">' + esc(String(sess.a || sess.u || '?').replace(/^EQ\d+\s+/i, '').charAt(0).toUpperCase()) + '</span><span class="dkun"><b>' + esc(String(sess.a || sess.u).replace(/^EQ\d+\s+/i, '')) + '</b><small>' + esc(sess.u) + '</small></span>' +
@@ -4239,14 +4301,12 @@ const HOME = (() => {
   function page() { setTimeout(() => ini(), 0); return top() + '<div class="h2" id="h2">' + body() + '</div>' }
   function after() { ini() }
   // Barra de abajo (celular). [clave, nombre corto] · '+' = botón rojo
-  const BARS = {V: [['asesor', 'Clientes'], ['+', 'reg'], ['sol', 'Solicitudes']], G: [['datos', 'DATOS'], ['sol', 'Solicitudes'], ['kpi', "KPI's"]],
-    R: [['datos', 'DATOS'], ['bit', 'Bitácora'], ['asis', 'Asistencia']], F: [['sol', 'Solicitudes'], ['cont', 'Contratos'], ['kpi', "KPI's"]],
-    A: [['fact', 'Facturador'], ['inv', 'Inventario'], ['facs', 'Facturas']], N: [['sol', 'Solicitudes'], ['+', 'lnk'], ['alta', 'Alta']],
-    P: [['bit', 'Bitácora']], L: [['kpi', 'REDES'], ['+', 'kdia'], ['kdia', 'Leads']]};
+  const BARS = {V: [['mia', 'Asistencia'], ['+', 'reg'], ['rolv', 'Rol de piso']], G: [['asesor', 'Por asesor'], ['rol', 'Rol de piso'], ['plc', 'Prueba']],
+    R: [['plc', 'Prueba']], F: [], A: [], N: [['+', 'lnk']], P: [], L: [['+', 'kdia']]};
   function barKeys() { return (BARS[sess.r] || []).filter(x => x[0] === '+' ? (x[1] === 'lnk' || has(x[1])) : has(x[0])) }
   function bar() {
     if (!sess) return '';
-    const d = INI || {}, bd = {sol: sess.r === 'F' ? d.nue : d.sol && d.sol.emi};
+    const d = INI || {}, bd = {sol: sess.r === 'F' ? (d.nue7 != null ? d.nue7 : d.nue) : d.sol && (d.sol.e7 != null ? d.sol.e7 : d.sol.emi)};
     const it = (k, n, ic, h) => '<button class="' + (tab === k ? 'on' : '') + '" ' + (h ? 'data-h="' + h + '"' : 'data-act="tab" data-v="' + k + '"') + '>' + ic + '<span>' + n + '</span>' + (bd[k] ? '<em>' + (bd[k] > 9 ? '9+' : bd[k]) + '</em>' : '') + '</button>';
     return '<nav class="hbar" id="hbar">' + it('home', 'Inicio', I.home) + barKeys().map(x => x[0] === '+' ? (x[1] === 'lnk' ? '<button class="rg" data-h="lnk" aria-label="Copiar mi link">' + SV('<path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5L9.8 5.2"/><path d="M11.5 8.5a3.5 3.5 0 0 0-5 0L4 11a3.5 3.5 0 0 0 5 5l1.2-1.2"/>', 24) + '</button>' :
       '<button class="rg" data-act="tab" data-v="' + x[1] + '" aria-label="' + esc(nom(x[1])) + '">' + SV('<path d="M10 4v12M4 10h12"/>', 26) + '</button>') : it(x[0], x[1], ICN[x[0]] || (MODS().find(m => m[0] === x[0]) || [])[2] || IC.doc)).join('') +
@@ -4255,7 +4315,7 @@ const HOME = (() => {
   function mas() {
     const bk = barKeys().map(x => x[0]), used = cards().filter(c => !c.dk).map(c => c.k);
     const L = T1().concat(T2()).filter(x => !bk.includes(x[0]) && !used.includes(x[0]));
-    const M = modsV().filter(x => !bk.includes(x[0]));
+    const M = [];
     const q = x => '<button data-act="tab" data-v="' + x[0] + '"><i>' + x[2] + '</i>' + x[1] + '<small>' + sub(x[0]) + '</small></button>';
     const nm = String(sess.a || sess.u || '').replace(/^EQ\d+\s+/i, '');
     return '<div class="h2sh"><div class="gr"></div>' + (L.length ? '<h4>Más</h4><div class="q">' + L.map(q).join('') + '</div>' : '') +
@@ -4432,8 +4492,9 @@ const FAC = (() => {
   async function vDet(folio, quiet) {
     vista = 'det'; curFol = folio; const b = body(); if (!b) return;
     if (!quiet) b.innerHTML = '<p class="mut">Cargando la factura…</p>'; let r, g;
-    try { [r, g] = await Promise.all([api('apiFactCuenta', sess.token, folio), api('apiFactGet', sess.token, folio)]); } catch (er) { if (vista === 'det' && body()) body().innerHTML = '<div class="rb-msg er">' + esc(er.message) + '</div><button class="rb-btn sm alt" id="fd-b">Volver</button>'; const bb = $('#fd-b'); if (bb) bb.onclick = vList; return; }
+    try { [r, g] = await Promise.all([api('apiFactCuenta', sess.token, folio), api('apiFactGet', sess.token, folio)]); } catch (er) { if (vista === 'det' && body()) body().innerHTML = '<div class="rb-msg er">' + esc(er.message) + '</div><button class="rb-btn sm alt" id="fd-b">Volver</button> <button class="rb-btn sm" id="fd-r">Reintentar</button>'; const bb = $('#fd-b'); if (bb) bb.onclick = () => vList(); const br = $('#fd-r'); if (br) br.onclick = () => vDet(folio); return; }
     if (vista !== 'det' || !body()) return;
+    try {
     { const bd = g && g.datos, bA = bd && String(bd.bonoA || '').toUpperCase() === 'ENG' ? (Math.round(parseFloat(String(bd.bono == null ? '' : bd.bono).replace(/[^0-9.]/g, '')) * 100) || 0) : 0; if (bA && !r.bonoC) { r.bonoC = bA; r.saldoC = r.precioC - r.abonadoC - bA; } }
     det = {r, g}; const f = r.factura, bonoC = r.bonoC || 0, canc = f.canc || (g.item && g.item.canc);
     const pct = r.precioC > 0 ? Math.max(0, Math.min(100, Math.round((r.abonadoC + bonoC) / r.precioC * 100))) : 0, ok = r.precioC > 0 && r.saldoC <= 0;
@@ -4447,6 +4508,7 @@ const FAC = (() => {
       '<label class="fbt" title="' + (f.tieneCfdi ? 'Reemplazar la factura en PDF' : 'Subir la factura en PDF') + '">' + I.up + '<span>' + (f.tieneCfdi ? 'Cambiar factura' : 'Subir factura') + '</span><input type="file" id="fd-cfdi" accept="application/pdf" hidden></label>' + (canc ? '' : '<button type="button" class="fbt" data-fd="apl">' + I.plus + '<span>Agregar recibo</span></button>') + '</div>' +
       '<div class="rb-msg" id="fd-msg"></div><div id="fd-pan"></div>';
     pintaPan(); bindDet(folio, f, r, g);
+    } catch (er) { if (body()) { body().innerHTML = '<div class="rb-msg er">No se pudo abrir esta factura: ' + esc(er.message) + '</div><button class="rb-btn sm alt" id="fd-b">Volver</button> <button class="rb-btn sm" id="fd-r">Reintentar</button>'; $('#fd-b').onclick = () => vList(); $('#fd-r').onclick = () => vDet(folio); } }
   }
   const em = (t, bad) => { const m = $('#fd-msg'); if (m) { m.textContent = t || ''; m.className = 'rb-msg' + (bad ? ' er' : ''); } };
   function pintaPan() {
