@@ -482,6 +482,8 @@
     apiContratos: (t, banco, mes) => rpc('api_contratos', { p_banco: banco || '', p_mes: mes || '' }),
     apiContratosMeta: (t, banco, mes, n) => rpc('api_contratos_meta', { p_banco: banco || '', p_mes: mes, p_meta: n }),
     apiAltaPiso: () => rpc('api_alta_piso'),
+    /* Pantalla de inicio: números de las tarjetas según el rol */
+    apiInicio: () => rpc('api_inicio'),
     apiAltaBuscar: (t, nombre) => rpc('api_alta_buscar', { p_nombre: String(nombre || '') }),
     async apiAltaGuardar(t, d, archivos) {
       const r = await rpc('api_alta_guardar', { d: d }), id = r.id, ok = [];
