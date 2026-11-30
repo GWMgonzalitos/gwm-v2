@@ -3,7 +3,10 @@
  * Aquí cada una se manda a Supabase. Si una sección todavía no está conectada, avisa. */
 (function () {
   const DOMINIO = '@gwm-gonzalitos.app';
-  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  /* Safari (iPad/iPhone) a veces se queda esperando el candado de la sesión cuando hay varias pestañas
+     abiertas o la pestaña estuvo dormida, y las consultas no salen. Usamos un candado solo de esta pestaña. */
+  const candado = async (nombre, espera, fn) => await fn();
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { lock: candado } });
   window.GWM_DB = db;
 
   const correo = u => String(u || '').trim().toLowerCase().replace(/\s+/g, '') + DOMINIO;
