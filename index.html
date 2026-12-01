@@ -1082,6 +1082,15 @@ body.vdk .wrap{overflow-x:clip}
 #cnt button.stc{border:1px solid #e2e8f0;background:#fff;color:#334155;padding:4px 12px}#cnt button.stc.ok{background:#f0fdf4;border-color:#bbf7d0}#cnt button.stc.wip{background:#fffbeb;border-color:#fde68a}#cnt button.stc.no{background:#fef2f2;border-color:#fecaca}
 #cnt button.stc.ok.on{background:#16a34a;border-color:#16a34a;color:#fff}#cnt button.stc.wip.on{background:#f59e0b;border-color:#f59e0b;color:#fff}#cnt button.stc.no.on{background:#ef4444;border-color:#ef4444;color:#fff}#cnt button.stc.on b{color:#fff}
 .dl td[data-l="ÚLTIMO COMENTARIO"]{font-size:12.5px;color:#64748b;overflow-wrap:anywhere}
+.alm{display:flex;flex-direction:column;gap:8px}.almr{display:flex;align-items:center;gap:12px;justify-content:space-between;border:1px solid #e6ebf2;border-radius:12px;padding:10px 12px;background:#fff}.almr b{display:block;font-size:14px}.almr small{color:var(--mut);font-size:12px}.almr em{display:block;font-style:normal;color:#b91c1c;font-size:12.5px;margin-top:4px}.almr.dev{border-color:#fecaca;background:#fff7f7}
+.alst{flex:none;font:700 12px system-ui;padding:4px 10px;border-radius:20px;background:#f1f5f9;color:#475569;white-space:nowrap}.alst.v{background:#dcfce7;color:#166534}.alst.a{background:#fef3c7;color:#92400e}.alst.r{background:#fee2e2;color:#b91c1c}
+.altr .rb-seg{margin-bottom:12px}.altr .rb-seg b{margin-left:4px;background:#ef4444;color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
+#ar-l{display:flex;flex-direction:column;gap:10px}.arc{border:1px solid #e6ebf2;border-left:5px solid #f59e0b;border-radius:14px;padding:12px 14px;background:#fff}.arc.ok{border-left-color:#22c55e}.arc.dev{border-left-color:#ef4444}
+.arh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.arh b{font-size:15px}.arh small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.ard{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;color:#334155;font-size:13px}.ard span{display:inline-flex;align-items:center;gap:5px}.ard svg{width:14px;height:14px}
+.arf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.arf button{display:inline-flex;align-items:center;gap:6px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px;padding:6px 10px;font:600 12px system-ui;color:#0f1b2d;cursor:pointer}.arf button:hover{background:#eef2f7}.arf svg{width:15px;height:15px}
+.arn{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#fef2f2;color:#991b1b;font-size:13px}
+.arx{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.arx input{flex:1 1 160px;max-width:240px;margin:0}.ardv{margin-top:8px;display:flex;flex-direction:column;gap:6px}.ardv[hidden]{display:none}.ardv textarea{margin:0}
 .fch.fci{background:#0f1b2d!important;color:#fff!important;font-weight:800}.fch.fcse{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.02em}
 
 /* Ajustes de pantallas en celular */
@@ -1134,7 +1143,7 @@ const BOOT=window.__GWM_B.boot, QR_STATE=window.__GWM_B.qrState, SCAN=window.__G
 const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const TEMPS=['Rechazado','Frío','Tibio','Caliente','Vendido'];
 const TS={Rechazado:['#374151','#fff','✕'],'Frío':['#dbeafe','#1d4ed8','❄️'],Tibio:['#ffedd5','#c2410c','🌡️'],Caliente:['#fecaca','#b91c1c','🔥'],Vendido:['#bbf7d0','#15803d','✅']};
-const SEC=['cont','facs','alta','asis','rol','reg','mia','rolv','sol','rec','fact','inv','acc','plc','bit','pv','kpi','kdia'];
+const SEC=['altasr','cont','facs','alta','asis','rol','reg','mia','rolv','sol','rec','fact','inv','acc','plc','bit','pv','kpi','kdia'];
 const PERSONAL='Redes personales';
 const DIAS_ROJO=2,LIM=300;
 const dayK=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -1297,9 +1306,10 @@ function cfgHTML(){EQS={};(cfg.asesores||[]).forEach(a=>{EQS[a]=eqDe(a)});const 
 <button class="btn sm" data-act="savecfg">Guardar configuración</button>`}
 function intHTML(){const r=sess.r,G=r==='G';
  let TB=r==='L'?[['kpi','REDES'],['kdia','Leads, citas y visitas']]:r==='P'?[['bit','Bitácora']]:r==='F'?[['sol','Solicitudes'],['cont','Contratos'],['kpi',"KPI's"]]:G?[['datos','DATOS'],['asesor','Por asesor'],['sol','Solicitudes'],['cont','Contratos'],['kpi',"KPI's"],['bit','Bitácora'],['asis','Asistencia'],['rol','Rol de piso'],['plc','Prueba de manejo'],['cfg','Configuración']]:r==='R'?[['datos','DATOS'],['bit','Bitácora'],['asis','Asistencia'],['rol','Rol de piso'],['plc','Prueba de manejo']]:[['asesor','Mis clientes'],['reg','Registro'],['sol','Solicitudes'],['bit','Bitácora']].concat(sess.rec?[['rec','Aplicación de recibo']]:[],[['mia','Asistencia'],['rolv','Rol de piso'],['plc','Prueba de manejo']]);
- if(r==='A')TB=[['fact','Facturador'],['facs','Facturas']];else{const i=TB.findIndex(x=>x[0]==='sol');let k=i<0?TB.length:i+1;if(sess.alta){TB.splice(k,0,['alta','Alta de cliente']);k++}if(sess.fact){TB.splice(k,0,['fact','Facturador']);TB.push(['facs','Facturas'])}}if(r==='N')TB=[['sol','Solicitudes'],['alta','Alta de cliente'],['inv','Inventario'],['facs','Facturas']];
+ if(r==='A')TB=[['altasr','Altas de clientes'],['fact','Facturador'],['facs','Facturas']];else{const i=TB.findIndex(x=>x[0]==='sol');let k=i<0?TB.length:i+1;if(sess.alta){TB.splice(k,0,['alta','Alta de cliente']);k++}if(sess.fact){TB.splice(k,0,['fact','Facturador']);TB.push(['facs','Facturas'])}}if(r==='N')TB=[['sol','Solicitudes'],['alta','Alta de cliente'],['inv','Inventario'],['facs','Facturas']];
 if(r!=='P'&&r!=='L'&&r!=='F'&&(r!=='V'||sess.inv)){const i=TB.findIndex(x=>x[0]==='fact');TB.splice(i<0?TB.length:i+1,0,['inv','Inventario'])}
  if(sess.pv){const i=TB.findIndex(x=>x[0]==='inv'),j=TB.findIndex(x=>x[0]==='fact');TB.splice(i>=0?i+1:j>=0?j+1:TB.length,0,['pv','Post-venta'])}
+ if(G&&!TB.some(x=>x[0]==='altasr')){const i=TB.findIndex(x=>x[0]==='bit');TB.splice(i<0?TB.length:i+1,0,['altasr','Altas de clientes'])}
  if(sess.owner)TB.push(['acc','Accesos de asesores']);
  HOME.nav(TB);if(tab==='home')return HOME.page();const SECD=r==='V'?['mia','rolv','plc','acc']:G?['asis','rol','plc','cfg']:[];
  const MODK=['alta','fact','inv','pv','rec','facs'],MODI={alta:IC.alta,fact:IC.doc,inv:IC.car,pv:IC.pv,rec:IC.rcpt,facs:IC.facs};
@@ -1372,7 +1382,7 @@ function miaSec(){const k=hoy(),z=asis.find(x=>x.f===k&&x.a===sess.a);if(!(k in 
  const c=(t,v)=>`<div class="info" style="flex:1;min-width:180px;margin:0"><b style="display:block;font-size:12px;text-transform:uppercase;color:var(--mut)">${t}</b><span style="font-size:20px;font-weight:700">${v}</span></div>`;
  return `<h3 style="margin:0 0 4px">${esc(sess.a)}</h3><p class="sub">${fIso(k)}</p><div style="display:flex;gap:10px;flex-wrap:wrap">${c('Hora de llegada',z?z.h.slice(0,5):'Sin registrar')}${c('Hora de comida',it?esc(it.h):'—')}${c('¿Tiene piso?',d&&d.length?(it?'Sí':'No'):'Rol aún no publicado')}</div>${z?'':'<p class="sub" style="margin-top:12px">Para registrar tu asistencia escanea el QR del día en la agencia.</p>'}`}
 const rolViewSec=()=>`<label style="max-width:220px">Fecha<input type="date" data-g="rd" value="${rdate()}"></label><div style="margin-top:12px">${rolTbl(rdate())}</div>`;
-function renderSec(){if(view!=='int')return;const e=$('#sec');if(!e)return;e.innerHTML=tab==='sol'?solSec():tab==='asis'?asisSec():tab==='rol'?rolSec():tab==='reg'?formCard():tab==='mia'?miaSec():tab==='rec'?'<div id="rbapp"></div>':tab==='fact'?'<div id="fxapp"></div>':tab==='inv'?'<div id="invapp"></div>':tab==='acc'?'<div id="accapp"></div>':tab==='plc'?'<div id="plapp"></div>':tab==='bit'?'<div id="bitapp"></div>':tab==='alta'?'<div id="altaapp"></div>':tab==='facs'?'<div id="facsapp"></div>':tab==='kpi'?'<div id="kpiapp"></div>':tab==='kdia'?'<div id="kdapp"></div>':tab==='cont'?'<div id="contapp"></div>':tab==='pv'?'<div id="pvapp"></div>':rolViewSec();if(tab==='reg')fillForm();if(tab==='rol')renumber();if(tab==='rec'&&sess.rec)RB.mount($('#rbapp'));if(tab==='fact'&&sess.fact)FX.mount($('#fxapp'));if(tab==='inv'&&(sess.r!=='V'||sess.inv))INVV.mount($('#invapp'));if(tab==='acc'&&sess.owner)ACC.mount($('#accapp'));if(tab==='plc')PL.mount($('#plapp'));if(tab==='bit')BIT.mount($('#bitapp'));if(tab==='pv')PV.mount($('#pvapp'));if(tab==='kpi')KPI.mount($('#kpiapp'));if(tab==='cont'&&(sess.r==='F'||sess.r==='G'))CONT.mount($('#contapp'));if(tab==='alta'&&sess.alta)ALTA.mount($('#altaapp'));if(tab==='facs'&&(sess.fact||sess.r==='N'))FAC.mount($('#facsapp'));if(tab==='kdia')KDIA.mount($('#kdapp'))}
+function renderSec(){if(view!=='int')return;const e=$('#sec');if(!e)return;e.innerHTML=tab==='sol'?solSec():tab==='asis'?asisSec():tab==='rol'?rolSec():tab==='reg'?formCard():tab==='mia'?miaSec():tab==='rec'?'<div id="rbapp"></div>':tab==='fact'?'<div id="fxapp"></div>':tab==='inv'?'<div id="invapp"></div>':tab==='acc'?'<div id="accapp"></div>':tab==='plc'?'<div id="plapp"></div>':tab==='bit'?'<div id="bitapp"></div>':tab==='alta'?'<div id="altaapp"></div>':tab==='altasr'?'<div id="arapp"></div>':tab==='facs'?'<div id="facsapp"></div>':tab==='kpi'?'<div id="kpiapp"></div>':tab==='kdia'?'<div id="kdapp"></div>':tab==='cont'?'<div id="contapp"></div>':tab==='pv'?'<div id="pvapp"></div>':rolViewSec();if(tab==='reg')fillForm();if(tab==='rol')renumber();if(tab==='rec'&&sess.rec)RB.mount($('#rbapp'));if(tab==='fact'&&sess.fact)FX.mount($('#fxapp'));if(tab==='inv'&&(sess.r!=='V'||sess.inv))INVV.mount($('#invapp'));if(tab==='acc'&&sess.owner)ACC.mount($('#accapp'));if(tab==='plc')PL.mount($('#plapp'));if(tab==='bit')BIT.mount($('#bitapp'));if(tab==='pv')PV.mount($('#pvapp'));if(tab==='kpi')KPI.mount($('#kpiapp'));if(tab==='cont'&&(sess.r==='F'||sess.r==='G'))CONT.mount($('#contapp'));if(tab==='alta'&&sess.alta)ALTA.mount($('#altaapp'));if(tab==='altasr'&&(sess.r==='A'||sess.r==='G'))ALTR.mount($('#arapp'));if(tab==='facs'&&(sess.fact||sess.r==='N'))FAC.mount($('#facsapp'));if(tab==='kdia')KDIA.mount($('#kdapp'))}
 
 
 function snapModal(m){const o=m.querySelector('.ov'),a=document.activeElement,k={sc:o?o.scrollTop:0,ct:'',vals:{},focus:null,pos:0},t=m.querySelector('#ct');
@@ -2622,7 +2632,7 @@ const FX = (() => {
       const n = (nc.value.trim() || [v('nombres'), v('paterno'), v('materno')].filter(Boolean).join(' ')).replace(/\s+/g, ' '); if (n.split(' ').length < 2) return; const k = n.toUpperCase(); if (k === ALK) return; ALK = k;
       let a; try { a = await api('apiAltaBuscar', sess.token, n); } catch (e) { return; } if (!a || ALK !== k) return;
       const set = (id, v) => { const e = $$('#fx-' + id); if (e && !e.value.trim() && v) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); } };
-      set('telefono', a.telefono); set('correo', a.correo);
+      set('telefono', a.telefono); set('correo', a.correo); set('noCliente', a.noCliente);
       const compVacio = !FZ.comp.length, hechos = [];
       for (const nm of (a.archivos || [])) {
         let x; try { x = await api('apiAltaArchivo', sess.token, a.id, nm); } catch (e) { x = null; } if (!x || ALK !== k) continue;
@@ -3874,6 +3884,56 @@ const KPI = (() => {
   function mount(el) { box = el; wire(); cfgOpen = false; load(mes || nowK()) }
   return {mount};
 })();
+/* ===== Altas de clientes: revisión de Administración ===== */
+const ALTR = (() => {
+  const b64u8 = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+  let root = null, est = 'pend', L = [], N = {};
+  const EST = [['pend', 'Por revisar'], ['ok', 'Con número'], ['dev', 'Regresadas']];
+  const live = () => root && document.body.contains(root);
+  async function cargar() {
+    const b = root.querySelector('#ar-l'); b.innerHTML = '<p class="mut">Cargando…</p>';
+    try { const r = await api('apiAltaRevLista', sess.token, est); L = r.lista || []; N = r.n || {}; } catch (e) { b.innerHTML = '<div class="rb-msg er">' + esc(e.message) + '</div>'; return; }
+    if (!live()) return; pinta();
+  }
+  function pinta() {
+    root.querySelector('#ar-seg').innerHTML = EST.map(x => '<button type="button" data-ar="est" data-v="' + x[0] + '" class="' + (x[0] === est ? 'on' : '') + '">' + x[1] + (N[x[0]] ? ' <b>' + N[x[0]] + '</b>' : '') + '</button>').join('');
+    root.querySelector('#ar-l').innerHTML = L.length ? L.map(a => '<div class="arc ' + a.estado + '" data-id="' + a.id + '"><div class="arh"><div><b>' + esc(a.nombre) + '</b><small>' + esc(eqNm(a.asesor || '')) + ' · ' + esc(a.fecha) + '</small></div>' +
+      (a.estado === 'ok' ? '<span class="alst v">No. ' + esc(a.noCliente) + '</span>' : a.estado === 'dev' ? '<span class="alst r">↩ Regresada</span>' : '') + '</div>' +
+      '<div class="ard">' + (a.telefono ? '<span>' + IC.phone + esc(a.telefono) + '</span>' : '') + (a.correo ? '<span>' + esc(a.correo) + '</span>' : '') + '</div>' +
+      '<div class="arf">' + (a.archivos || []).map(n => '<button type="button" data-ar="ver" data-n="' + esc(n) + '">' + IC.file + '<span>' + esc(n.replace(/\.(pdf|jpg)$/i, '').replace(/_/g, ' ')) + '</span></button>').join('') + '</div>' +
+      (a.nota ? '<p class="arn">' + esc(a.nota) + '</p>' : '') +
+      '<div class="arx"><input data-ar="no" placeholder="No. de cliente" value="' + esc(a.noCliente || '') + '" inputmode="numeric"><button type="button" class="rb-btn sm" data-ar="ok">' + (a.estado === 'ok' ? 'Cambiar' : 'Guardar') + '</button>' +
+      (a.estado !== 'ok' ? '<button type="button" class="rb-btn sm alt" data-ar="dev" title="Regresar al asesor">↩ Regresar</button>' : '') + '</div>' +
+      '<div class="ardv" hidden><textarea data-ar="nota" rows="2" placeholder="¿Qué le falta o qué debe corregir?"></textarea><button type="button" class="rb-btn sm red" data-ar="devgo">Regresar al asesor</button></div><div class="rb-msg"></div></div>').join('')
+      : '<p class="mut" style="padding:10px 2px">' + (est === 'pend' ? 'No hay altas por revisar. 🎉' : 'Nada por aquí.') + '</p>';
+  }
+  function mount(e) {
+    root = e; est = 'pend';
+    e.innerHTML = '<div class="rb fx altr"><h2>Altas de clientes</h2><p class="rb-sub">Lo que mandan los asesores. Revisa los documentos y escribe el No. de cliente; si algo falta, regrésala con un comentario.</p><div class="rb-seg" id="ar-seg"></div><div id="ar-l"></div></div>';
+    cargar();
+  }
+  document.addEventListener('click', async ev => {
+    if (!live() || !ev.target.closest) return; const b = ev.target.closest('[data-ar]'); if (!b || !root.contains(b) || /INPUT|TEXTAREA/.test(b.tagName)) return;
+    const a = b.dataset.ar, c = b.closest('.arc'), it = c && L.find(x => x.id === c.dataset.id), m = c && c.querySelector('.rb-msg');
+    const say = (t, bad) => { if (m) { m.textContent = t || ''; m.className = 'rb-msg' + (bad ? ' er' : '') } };
+    if (a === 'est') { est = b.dataset.v; cargar(); return; }
+    if (a === 'ver') {
+      const w = window.open('', '_blank'); say('Abriendo…');
+      try { const x = await api('apiAltaArchivo', sess.token, it.id, b.dataset.n); if (!x) throw new Error('No se encontró el archivo.'); const u = URL.createObjectURL(new Blob([b64u8(x.b64)], {type: x.mime || 'application/pdf'})); if (w) w.location = u; else location.href = u; say(''); }
+      catch (er) { if (w) w.close(); say(er.message, 1); } return;
+    }
+    if (a === 'dev') { const d = c.querySelector('.ardv'); d.hidden = !d.hidden; if (!d.hidden) d.querySelector('textarea').focus(); return; }
+    if (a === 'ok' || a === 'devgo') {
+      const no = a === 'ok' ? c.querySelector('[data-ar=no]').value.trim() : '', nota = a === 'devgo' ? c.querySelector('[data-ar=nota]').value.trim() : '';
+      if (a === 'ok' && !no) { say('Escribe el No. de cliente.', 1); return; } if (a === 'devgo' && !nota) { say('Escribe qué le falta o qué debe corregir.', 1); return; }
+      b.disabled = true; say('Guardando…');
+      try { await api('apiAltaRev', sess.token, it.id, no, nota); toast(a === 'ok' ? '✔ No. de cliente guardado. ' + eqNm(it.asesor || 'El asesor') + ' ya lo ve.' : '↩ Regresada a ' + eqNm(it.asesor || 'el asesor') + '.'); cargar(); }
+      catch (er) { b.disabled = false; say(er.message, 1); }
+    }
+  });
+  document.addEventListener('keydown', ev => { if (live() && ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.ar === 'no') { const k = ev.target.closest('.arc').querySelector('[data-ar=ok]'); if (k) k.click(); } });
+  return {mount};
+})();
 
 /* ===== Usuarios (gerente, en Configuración) ===== */
 const USR = (() => {
@@ -4152,7 +4212,7 @@ const HOME = (() => {
     form: SV('<path d="M4 3.5h8l4 4v9H4zM12 3.5v4h4M7 11h6M7 13.8h4"/>', 18)
   };
   let NV = [];
-  const ICN = {asesor: IC.users, datos: IC.doc2, reg: IC.doc, sol: IC.doc2, bit: IC.book, kpi: IC.mega, kdia: IC.doc2, cont: IC.goal, mia: IC.clock, asis: IC.clock, rol: IC.cal, rolv: IC.cal, plc: IC.plate, cfg: IC.gear, acc: IC.key};
+  const ICN = {altasr: IC.alta, asesor: IC.users, datos: IC.doc2, reg: IC.doc, sol: IC.doc2, bit: IC.book, kpi: IC.mega, kdia: IC.doc2, cont: IC.goal, mia: IC.clock, asis: IC.clock, rol: IC.cal, rolv: IC.cal, plc: IC.plate, cfg: IC.gear, acc: IC.key};
   const MK = ['alta', 'fact', 'inv', 'pv', 'rec', 'facs'], SCK = ['asis', 'rol', 'mia', 'rolv', 'plc', 'cfg', 'acc'];
   const mk = x => [x[0], sess.r === 'V' && x[0] === 'asesor' ? 'Clientes de piso' : x[1], ICN[x[0]] || IC.doc, ''];
   const T1 = () => NV.filter(x => !MK.includes(x[0]) && !SCK.includes(x[0])).map(mk);
@@ -4183,7 +4243,7 @@ const HOME = (() => {
     APF = true;
   }
   const nPv = () => { try { return (typeof PV !== 'undefined' && sess && sess.r === 'V' && sess.pv) ? PV.due().length : 0 } catch (e) { return 0 } };
-  const nBell = () => { try { if (sess && sess.r === 'G') return apN().length; return nPv() + SF.length } catch (e) { return 0 } };
+  const nBell = () => { try { const na = altB().length; if (sess && sess.r === 'G') return apN().length + na; return nPv() + SF.length + na } catch (e) { return 0 } };
   async function pollSF() {
     if (!sess || sess.r !== 'V' || !sess.fact || typeof api !== 'function' || document.hidden) return;
     let l; try { l = await api('apiFactCuentas', sess.token) } catch (e) { return }
@@ -4265,6 +4325,7 @@ const HOME = (() => {
       if (r === 'G') add('datos', IC.doc2, 'DATOS', t.mes, 'clientes este mes', [P(t.sin, t.sin + ' sin seguimiento', 'r'), P(t.ven, pl(t.ven, 'vendido', 'vendidos'), 'v'), P(t.sub, t.sub + ' sin subir', 'a')]);
       else add('datos', IC.doc2, 'DATOS', t.hoy, 'clientes hoy', [P(t.hsin, t.hsin + ' sin seguimiento', 'r'), [N0(t.mes) + ' este mes', '']]);
       add('asesor', IC.users, 'Por asesor', d.nase, 'asesores', [['Ver y reasignar', '']], '', 1);
+      if (r === 'G') add('altasr', IC.alta, 'Altas de clientes', d.altp, 'por revisar', [P(d.altp, 'Esperan No. de cliente', 'a')], '', 1);
       add('sol', IC.doc2, 'Solicitudes', s.emi, 'por emitir', [P(s.apr, pl(s.apr, 'aprobada', 'aprobadas') + ' este mes', 'v')]);
       add('cont', IC.goal, 'Contratos', ct.fir, ct.meta ? 'de ' + ct.meta + ' firmados' : 'firmados', [P(ct.por, ct.por + ' por firmar', 'a')], ct.meta ? '<div class="h2bar"><div style="width:' + Math.min(100, Math.round((ct.fir || 0) / ct.meta * 100)) + '%"></div></div>' : '');
       add('kpi', IC.mega, "KPI's", k.ven, k.obj ? 'ventas · objetivo ' + k.obj : 'ventas del mes', [P(k.obj, Math.round((k.ven || 0) / (k.obj || 1) * 100) + '% del objetivo', 'a'), P(k.sol, k.sol + ' solicitudes', '')]);
@@ -4279,6 +4340,7 @@ const HOME = (() => {
       add('kpi', IC.mega, "KPI's", k.ven, 'ventas de la agencia', [P(k.sol, k.sol + ' solicitudes', '')]);
     } else if (r === 'A') {
       const f = d.fac || {}, v = d.inv || {};
+      add('altasr', IC.alta, 'Altas de clientes', d.altp, 'por revisar', [P(d.altp, 'Ponles su No. de cliente', 'a')], '', 0, '#0891b2');
       add('fact', IC.doc, 'Facturador', f.mes, 'facturas este mes', [P(f.sin, f.sin + ' sin PDF', 'r')], '', 0, '#2563eb');
       add('inv', IC.car, 'Inventario', v.tot, 'unidades', [P(v.apa, pl(v.apa, 'apartada', 'apartadas'), 'a')], '', 0, '#16a34a');
       add('facs', IC.facs, 'Facturas', f.anio, 'este año', [P(f.mes, f.mes + ' este mes', 'v')], '', 0, '#0f766e');
@@ -4328,7 +4390,7 @@ const HOME = (() => {
   function after() { ini() }
   // Barra de abajo (celular). [clave, nombre corto] · '+' = botón rojo
   const BARS = {V: [['mia', 'Asistencia'], ['+', 'reg'], ['rolv', 'Rol de piso']], G: [['asesor', 'Por asesor'], ['rol', 'Rol de piso'], ['plc', 'Prueba']],
-    R: [['plc', 'Prueba']], F: [], A: [], N: [['+', 'lnk']], P: [], L: [['+', 'kdia']]};
+    R: [['plc', 'Prueba']], F: [], A: [['altasr', 'Altas']], N: [['+', 'lnk']], P: [], L: [['+', 'kdia']]};
   function barKeys() { return (BARS[sess.r] || []).filter(x => x[0] === '+' ? (x[1] === 'lnk' || has(x[1])) : has(x[0])) }
   function bar() {
     if (!sess) return '';
@@ -4348,17 +4410,23 @@ const HOME = (() => {
       (M.length ? '<h4>Módulos</h4><div class="q">' + M.map(x => okM(x[0]) ? '<button data-act="tab" data-v="' + x[0] + '"><i style="background:' + x[3] + ';color:#fff">' + x[2] + '</i>' + x[1] + '</button>' : '<button data-h="up" data-k="' + x[0] + '" class="off"><i>' + I.lock + '</i>' + x[1] + '</button>').join('') + '</div>' : '') +
       '<div class="u"><span class="av">' + esc(nm.charAt(0).toUpperCase()) + '</span><span><b>' + esc(nm) + '</b><small>' + esc(RL().charAt(0) + RL().slice(1).toLowerCase()) + ' · ' + esc(sess.u) + '</small></span><button data-act="go" data-v="form" title="Registro público" aria-label="Registro público">' + I.form + '</button><button class="out" data-act="logout" title="Salir" aria-label="Salir">' + I.out + '</button></div></div>';
   }
+  const altB = () => { const d = (typeof INI !== 'undefined' && INI) || {}, s = seenL();
+    if (sess && (sess.r === 'A' || sess.r === 'G')) return (d.altl || []).filter(x => s.indexOf('al:' + x.id) < 0);
+    return (d.alts || []).filter(x => s.indexOf('al:' + x.id + ':' + x.e) < 0); };
+  const altH = () => altB().map(x => sess.r === 'A' || sess.r === 'G' ?
+      '<button class="hmn nw" data-h="alt" data-id="al:' + esc(x.id) + '"><span class="hmi s">' + IC.alta + '</span><span><b>Alta nueva: ' + esc(x.n) + '</b><small>' + esc(eqNm(x.a || '')) + ' · ponle su No. de cliente</small></span><span class="hmc">' + I.chev + '</span></button>' :
+      '<button class="hmn nw" data-h="alt" data-id="al:' + esc(x.id) + ':' + esc(x.e) + '"><span class="hmi s">' + IC.alta + '</span><span><b>' + (x.e === 'ok' ? 'No. de cliente ' + esc(x.no) + ' para ' + esc(x.n) : 'Te regresaron el alta de ' + esc(x.n)) + '</b><small>' + (x.e === 'ok' ? 'Ya puedes facturarlo; se llena solo en el Facturador' : esc(x.nota || 'Revisa qué falta')) + '</small></span><span class="hmc">' + I.chev + '</span></button>').join('');
   function bell() {
     if (sess && sess.r === 'G') {
       const l = AP.slice(0, 12), s = seenL();
       const ago = t => { const m = Math.max(0, Math.floor((Date.now() - Date.parse(t)) / 6e4)); return m < 60 ? 'hace ' + Math.max(1, m) + ' min' : m < 1440 ? 'hace ' + Math.floor(m / 60) + ' h' : 'hace ' + Math.floor(m / 1440) + ' d' };
-      return '<div class="hmpn hmpb"><div class="hmpt">Notificaciones</div>' + (l.length ? l.map(x => '<button class="hmn' + (s.indexOf(x.id) < 0 ? ' nw' : '') + '" data-h="apt" data-id="' + esc(x.id) + '"><span class="hmi s">' + IC.car + '</span><span><b>' + esc(x.a) + ' apartó la unidad ' + esc(x.inv) + '</b><small>' + esc(x.c) + ' · ' + ago(x.t) + '</small></span><span class="hmc">' + I.chev + '</span></button>').join('') + (apN().length ? '<button class="hmn" data-h="apall"><span class="hmi">' + SV('<path d="M4 10.5l4 4 8-9"/>', 18) + '</span><b>Marcar todas como vistas</b></button>' : '') : '<p class="mut" style="padding:10px 14px;margin:0">Sin notificaciones.</p>') + '</div>';
+      return '<div class="hmpn hmpb"><div class="hmpt">Notificaciones</div>' + altH() + (l.length ? l.map(x => '<button class="hmn' + (s.indexOf(x.id) < 0 ? ' nw' : '') + '" data-h="apt" data-id="' + esc(x.id) + '"><span class="hmi s">' + IC.car + '</span><span><b>' + esc(x.a) + ' apartó la unidad ' + esc(x.inv) + '</b><small>' + esc(x.c) + ' · ' + ago(x.t) + '</small></span><span class="hmc">' + I.chev + '</span></button>').join('') + (apN().length ? '<button class="hmn" data-h="apall"><span class="hmi">' + SV('<path d="M4 10.5l4 4 8-9"/>', 18) + '</span><b>Marcar todas como vistas</b></button>' : '') : '<p class="mut" style="padding:10px 14px;margin:0">Sin notificaciones.</p>') + '</div>';
     }
     const l = nPv() ? PV.due() : [];
     const ago = t => { const d = Math.floor((Date.now() - t) / 864e5); return d < 1 ? 'Toca hoy' : 'Vencido hace ' + d + (d === 1 ? ' día' : ' días') };
     const hs = SF.map(x => '<button class="hmn" data-h="pdf" data-f="' + esc(x.folio) + '"><span class="hmi s">' + IC.doc + '</span><span><b>Falta el PDF de la factura' + (x.noFactura ? ' ' + esc(x.noFactura) : '') + '</b><small>' + esc(x.nombre) + ' · súbela para que quede en su cuenta</small></span><span class="hmc">' + I.chev + '</span></button>').join('');
     const hp = l.map(x => '<button class="hmn" data-h="seg" data-f="' + esc(x.folio) + '"><span class="hmi s">' + IC.phone + '</span><span><b>' + esc(x.nombre) + '</b><small>' + esc(x.t) + ' · ' + ago(x.desde) + '</small></span><span class="hmc">' + I.chev + '</span></button>').join('');
-    return '<div class="hmpn hmpb"><div class="hmpt">Notificaciones</div>' + (hs + hp || '<p class="mut hmem">No tienes notificaciones por ahora.</p>') + '</div>';
+    return '<div class="hmpn hmpb"><div class="hmpt">Notificaciones</div>' + (altH() + hs + hp || '<p class="mut hmem">No tienes notificaciones por ahora.</p>') + '</div>';
   }
   function menu() {
     const h = modsV().map(x => { const ok = okM(x[0]); return ok ?
@@ -4386,6 +4454,7 @@ const HOME = (() => {
     if (a === 'lnk') { const u = lnkUrl(), ok = () => toast('Link copiado. Compártelo con tu cliente.'); try { navigator.clipboard.writeText(u).then(ok, () => prompt('Copia tu link:', u)) } catch (x) { prompt('Copia tu link:', u) } return }
     if (a === 'menu' || a === 'bell' || a === 'mas') { const same = o && o.className === a; close(); if (!same) show(a); return }
     if (a === 'x') { close(); return }
+    if (a === 'alt') { mark([t.dataset.id]); close(); tab = (sess.r === 'A' || sess.r === 'G') ? 'altasr' : 'alta'; render(); badge(); return }
     if (a === 'apt') { mark([t.dataset.id]); close(); tab = 'inv'; ui = { mes: MES0(), ases: '', uni: '', temp: '', q: '', dia: '', asc: false, open: null, del: false, lim: LIM }; render(); badge(); return }
     if (a === 'apall') { mark(AP.map(x => x.id)); badge(); show('bell'); return }
     if (a === 'copy') { const n = '072580013470811898', ok = () => toast('Número de cuenta copiado.'); try { navigator.clipboard.writeText(n).then(ok, ok) } catch (x) { ok() } return }
@@ -4674,10 +4743,10 @@ const ALTA = (() => {
   }
   function mount(e) {
     root = e; S.f = S.r = S.csf = null; S.dom = [];
-    e.innerHTML = '<div class="rb fx alta"><h2>Alta de cliente</h2><p class="rb-sub">Antes del Facturador: arma la hoja que Administración necesita para darte el número de cliente. La INE por ambos lados, ajustada y recortada, el comprobante de domicilio (PDF o foto), el correo y el teléfono. La constancia de situación fiscal es opcional.</p><div class="rb-f al-nom"><label>Nombre completo del cliente</label><input id="al-nom" list="al-piso" autocomplete="off" autocapitalize="characters" placeholder="Escríbelo o elige uno de tus clientes de piso"><datalist id="al-piso"></datalist><small id="al-pz"></small></div><div class="fzg">' + tile('f') + tile('r') + '</div><div class="fzg" style="margin-top:12px">' + tile('dom') + tile('csf') + '</div>' +
+    e.innerHTML = '<div class="rb fx alta"><h2>Alta de cliente</h2><p class="rb-sub">Manda a Administración los documentos del cliente para que le den su número de cliente: la INE por ambos lados (ajustada y recortada), el comprobante de domicilio (PDF o foto), el teléfono y el correo. La constancia de situación fiscal es opcional. Cuando tenga su número te llega aviso a la campanita y se llena solo en el Facturador.</p><div class="rb-f al-nom"><label>Nombre completo del cliente</label><input id="al-nom" list="al-piso" autocomplete="off" autocapitalize="characters" placeholder="Escríbelo o elige uno de tus clientes de piso"><datalist id="al-piso"></datalist><small id="al-pz"></small></div><div class="fzg">' + tile('f') + tile('r') + '</div><div class="fzg" style="margin-top:12px">' + tile('dom') + tile('csf') + '</div>' +
       '<div class="alf"><div class="rb-f"><label>Teléfono del cliente</label><input id="al-tel" inputmode="tel" placeholder="Ej. 81 1234 5678"></div><div class="rb-f"><label>Correo del cliente</label><input id="al-mail" type="email" placeholder="cliente@correo.com"></div></div>' +
-      '<div class="rb-msg" id="al-msg"></div><div class="rb-act"><button type="button" class="rb-btn" id="al-go">' + PDFI + '<span>Generar hoja en PDF</span></button></div><div id="al-out"></div></div>';
-    bind(); auto = {tel: '', mail: ''};
+      '<div class="rb-msg" id="al-msg"></div><div class="rb-act"><button type="button" class="rb-btn" id="al-go">' + PDFI + '<span>Enviar a Administración</span></button></div><div id="al-out"></div><div id="al-mias"></div></div>';
+    bind(); auto = {tel: '', mail: ''}; mias();
     api('apiAltaPiso', sess.token).then(l => { PISO = l || []; const dl = root.querySelector('#al-piso'); if (dl) dl.innerHTML = PISO.map(c => '<option value="' + esc(c.nombre) + '">').join(''); }).catch(() => {});
     const nom = root.querySelector('#al-nom'), tel = root.querySelector('#al-tel'), mail = root.querySelector('#al-mail'), pz = root.querySelector('#al-pz');
     nom.oninput = () => {
@@ -4693,6 +4762,15 @@ const ALTA = (() => {
     };
   }
   const live = () => root && document.body.contains(root) && root.querySelector('.alta');
+  const EST = {pend: ['⏳', 'En revisión', 'a'], ok: ['✓', 'No. de cliente', 'v'], dev: ['↩', 'Regresada', 'r'], viejo: ['', 'Anterior', '']};
+  async function mias() {
+    const b = root && root.querySelector('#al-mias'); if (!b) return; let l;
+    try { l = await api('apiAltaMias', sess.token); } catch (e) { return; }
+    if (!l || !l.length || !live()) { b.innerHTML = ''; return; }
+    b.innerHTML = '<h3 class="fx-h">Mis altas</h3><div class="alm">' + l.slice(0, 15).map(a => { const e = EST[a.estado] || EST.viejo;
+      return '<div class="almr ' + a.estado + '"><div><b>' + esc(a.nombre) + '</b><small>' + esc(a.fecha) + (a.revPor ? ' · revisó ' + esc(a.revPor) : '') + '</small>' + (a.estado === 'dev' && a.nota ? '<em>' + esc(a.nota) + '<br>Vuelve a hacer el alta con lo que falta.</em>' : '') + '</div>' +
+        (a.estado === 'ok' ? '<span class="alst v">No. ' + esc(a.noCliente) + '</span>' : e[1] && a.estado !== 'viejo' ? '<span class="alst ' + e[2] + '">' + e[0] + ' ' + e[1] + '</span>' : '') + '</div>'; }).join('') + '</div>';
+  }
   document.addEventListener('mouseover', e => { if (!live() || !e.target.closest) return; const t = e.target.closest('[data-al]'); hot = t ? t.dataset.al : (e.target.closest('.alta') ? '' : hot); });
   document.addEventListener('click', e => {
     if (!live() || !e.target.closest) return; const r = e.target.closest('[data-alr]'), x = e.target.closest('[data-alx]');
@@ -4732,8 +4810,10 @@ const ALTA = (() => {
         const arch = [{name: 'INE_FRENTE.jpg', mime: 'image/jpeg', b64: u8b(S.f.bytes)}, {name: 'INE_REVERSO.jpg', mime: 'image/jpeg', b64: u8b(S.r.bytes)}];
         S.dom.forEach((o, i) => arch.push(o.pdf ? {name: 'COMPROBANTE_' + (i + 1) + '.pdf', mime: 'application/pdf', b64: u8b(o.pdf)} : {name: 'COMPROBANTE_' + (i + 1) + '.jpg', mime: 'image/jpeg', b64: u8b(o.bytes)}));
         if (S.csf) arch.push(S.csf.pdf ? {name: 'CSF.pdf', mime: 'application/pdf', b64: u8b(S.csf.pdf)} : {name: 'CSF.jpg', mime: 'image/jpeg', b64: u8b(S.csf.bytes)});
+        arch.push({name: 'HOJA_ALTA.pdf', mime: 'application/pdf', b64: u8b(new Uint8Array(bytes))});
         await api('apiAltaGuardar', sess.token, {nombre: nombre, telefono: tel, correo: mail}, arch);
-        say('✔ Guardada. Cuando factures a ' + nombre + ', sus documentos se conectan solos.');
+        say('✔ Enviada a Administración. Te avisamos aquí y en la campanita cuando tenga su No. de cliente.');
+        mias();
       } catch (e2) { say('La hoja está lista, pero no se pudo guardar para el Facturador: ' + (e2 && e2.message || e2), 1); }
     } catch (er) { say('No se pudo armar la hoja: ' + (er && er.message || er), 1); }
     b.disabled = false;
