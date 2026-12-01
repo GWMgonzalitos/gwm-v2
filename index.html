@@ -4534,7 +4534,8 @@ const FAC = (() => {
   const monC = c => (c < 0 ? '−$' + RB.fmt(-c) : '$' + RB.fmt(c));
   const ini = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
   const MESN = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-  const mk = ts => String(ts || '').slice(0, 7), mlab = k => MESN[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4);
+  const dloc = ts => { const d = new Date(ts); return isNaN(d) ? String(ts || '').slice(0, 10) : d.toLocaleDateString('en-CA', {timeZone: 'America/Monterrey'}); };
+  const mk = ts => dloc(ts).slice(0, 7), mlab = k => MESN[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4);
   const hoyK = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
   const adm = () => !!(sess && (sess.r === 'G' || sess.r === 'A'));
   const u8b = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s); };
@@ -4579,7 +4580,7 @@ const FAC = (() => {
   function stOf(x) { return x.canc ? 'no' : (x.precioC && x.saldoC <= 0) ? 'ok' : 'wip'; }
   function card(x) {
     const s = stOf(x), sal = x.canc ? '<span class="fcb no">Cancelada</span>' : !x.precioC ? '<span class="mut">—</span>' : x.saldoC <= 0 ? '<span class="fcb ok">Pagada</span>' : '<small>Saldo</small><b class="sal1">' + monC(x.saldoC) + '</b>';
-    return '<div class="clc fc ' + s + '" data-f="' + esc(x.folio) + '"><div class="cl-av">' + esc(ini(x.nombre)) + '</div><div class="cl-m"><b class="cl-n">' + esc(x.nombre) + '</b><small>' + esc([x.noFactura ? 'Factura ' + x.noFactura : 'Sin No. de factura', x.noCliente ? 'cliente ' + x.noCliente : '', x.folio].filter(Boolean).join(' · ')) + '</small><div class="cl-t">' + (x.inv ? '<span class="fch fci">INV ' + esc(x.inv) + '</span>' : '') + '<span class="fch">' + esc([x.unidad, x.version, x.anio].filter(Boolean).join(' ') || 'Sin unidad') + '</span>' + (x.serie ? '<span class="fch fcse">' + esc(x.serie) + '</span>' : '') + '<span class="fch">' + esc(x.asesor) + '</span><span class="fch">' + esc(String(x.ts).slice(0, 10)) + '</span></div></div><div class="fcs">' + sal + '</div></div>';
+    return '<div class="clc fc ' + s + '" data-f="' + esc(x.folio) + '"><div class="cl-av">' + esc(ini(x.nombre)) + '</div><div class="cl-m"><b class="cl-n">' + esc(x.nombre) + '</b><small>' + esc([x.noFactura ? 'Factura ' + x.noFactura : 'Sin No. de factura', x.noCliente ? 'cliente ' + x.noCliente : '', x.folio].filter(Boolean).join(' · ')) + '</small><div class="cl-t">' + (x.inv ? '<span class="fch fci">INV ' + esc(x.inv) + '</span>' : '') + '<span class="fch">' + esc([x.unidad, x.version, x.anio].filter(Boolean).join(' ') || 'Sin unidad') + '</span>' + (x.serie ? '<span class="fch fcse">' + esc(x.serie) + '</span>' : '') + '<span class="fch">' + esc(x.asesor) + '</span><span class="fch">' + esc(dloc(x.ts)) + '</span></div></div><div class="fcs">' + sal + '</div></div>';
   }
 
   let curFol = '';
